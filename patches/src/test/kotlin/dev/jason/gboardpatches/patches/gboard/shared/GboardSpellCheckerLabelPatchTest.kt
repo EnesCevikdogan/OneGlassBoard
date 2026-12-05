@@ -92,7 +92,7 @@ class GboardSpellCheckerLabelPatchTest {
         val entry = elements(resources, "string").single {
             it.getAttribute("name") == SPELL_CHECKER_LABEL_RESOURCE
         }
-        assertEquals("\"GboardSamsung\"", entry.textContent)
+        assertEquals("\"OneGlassBoard\"", entry.textContent)
         assertEquals("false", entry.getAttribute("translatable"))
         assertEquals("false", entry.getAttribute("formatted"))
         assertEquals(beforeLocales, locales.map(::serialize))

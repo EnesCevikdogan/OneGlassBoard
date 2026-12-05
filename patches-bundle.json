@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-05T15:38:30",
-  "description": "## [4.20.1](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.1) (2026-12-05)\n\n### ✨ OneGlassBoard Features\n\n* Rootless Samsung One UI `View.semSetBlurInfo` Frosted Glass engine (Android 15/16+ `hidden_` resilient, 3-tier priority pipeline, Rounded Panel corner sync, Power Save / Reduce Transparency safety guards, active engine diagnostics)\n* Samsung-style Auto-Cap Shift: single Shift tap during auto-capitalization promotes directly to Caps Lock\n* Faster Samsung 2D cursor hold: reduced spacebar long-press delay from 300ms to 180ms and veil fade-in to 80ms",
-  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.1/patches-4.20.1.mpp",
+  "created_at": "2026-12-05T15:50:30",
+  "description": "## [4.20.2](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.2) (2026-12-05)\n\n### 🐛 Bug Fixes & Branding\n\n* **Frosted Glass:** Prefer `BackgroundBlurDrawable` local compositor blur before falling back to Samsung `SemBlurInfo`, restoring crisp live blur and seamless blurred navigation bar on One UI 7/8/8.5\n* **OneGlassBoard branding:** Updated remaining Settings strings (20 locales) and spell-checker label from `GboardSamsung` to `OneGlassBoard`",
+  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.2/patches-4.20.2.mpp",
   "signature_download_url": "",
-  "version": "4.20.1"
+  "version": "4.20.2"
 }

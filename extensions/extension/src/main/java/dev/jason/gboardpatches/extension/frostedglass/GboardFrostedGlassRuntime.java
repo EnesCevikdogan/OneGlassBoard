@@ -470,6 +470,32 @@ public final class GboardFrostedGlassRuntime {
             View root = resolveKeyboardRoot(decor, state);
             if (root == null || !root.isAttachedToWindow()) return;
             boolean standardBlur = canUseBackgroundBlur(context);
+            if (state.windowBackgroundChanged && state.windowBlurRoot == root) {
+                GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(root, root.getBackground());
+                if (standardBlur && isBoundedSurface(window)
+                        && canUseWindowShape(window, root, shape, state.location)) {
+                    clearSamsungBlur(state);
+                    applyWindowBlur(window, root, shape, radiusPx, customOpacity, state);
+                    reconcileWindowStrip(window, root, customOpacity, state);
+                    state.ready = true;
+                    return;
+                }
+                window.setBackgroundBlurRadius(0);
+                state.windowBlurApplied = false;
+                window.setBackgroundDrawable(state.originalWindowBackground);
+                state.windowBackgroundChanged = false;
+            }
+            // Prefer the keyboard-local compositor surface (BackgroundBlurDrawable / RenderNode)
+            // first: it clips cleanly to asymmetric corners and supports the seamless nav strip.
+            if (applyMiuiLocalBlur(window, decor, root, radiusPx, customOpacity, state)) {
+                if (state.samsungBlurView != null) {
+                    clearSamsungBlur(state);
+                }
+                state.ready = true;
+                return;
+            }
+            // Samsung One UI fallback when neither local BackgroundBlurDrawable nor public
+            // cross-window blur is available.
             if (!standardBlur && SamsungSemBlurAdapter.isSamsungDevice()) {
                 if (state.samsungBlurSuppressed || radiusPx <= 0) {
                     clearSamsungBlur(state);
@@ -487,26 +513,6 @@ public final class GboardFrostedGlassRuntime {
             }
             if (state.samsungBlurView != null) {
                 clearSamsungBlur(state);
-            }
-            if (state.windowBackgroundChanged && state.windowBlurRoot == root) {
-                GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(root, root.getBackground());
-                if (standardBlur && isBoundedSurface(window)
-                        && canUseWindowShape(window, root, shape, state.location)) {
-                    applyWindowBlur(window, root, shape, radiusPx, customOpacity, state);
-                    reconcileWindowStrip(window, root, customOpacity, state);
-                    state.ready = true;
-                    return;
-                }
-                window.setBackgroundBlurRadius(0);
-                state.windowBlurApplied = false;
-                window.setBackgroundDrawable(state.originalWindowBackground);
-                state.windowBackgroundChanged = false;
-            }
-            // Prefer the keyboard-local compositor surface even for bounded windows: a
-            // Window outline cannot express asymmetric corners or exclude the nav area.
-            if (applyMiuiLocalBlur(window, decor, root, radiusPx, customOpacity, state)) {
-                state.ready = true;
-                return;
             }
             GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(root, root.getBackground());
             if (!standardBlur
