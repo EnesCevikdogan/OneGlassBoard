@@ -12,7 +12,7 @@
 
 *A no-root Morphe patch fork of [vortexnode/GboardSamsung](https://github.com/vortexnode/GboardSamsung) (based on [jasonwu1994/Gboard-patches](https://github.com/jasonwu1994/Gboard-patches)) — unlocking real-time native backdrop blur on Samsung One UI devices via `View.semSetBlurInfo`, alongside Keys Cafe-style visual effects & custom sounds, Samsung-grade gestures, true AMOLED black, whole-block clipboard, Text Shortcuts, and 42 curated patches.*
 
-[English](README.md) · [Русский (upstream)](README.ru.md)
+[English](README.md) · [Türkçe](README.tr.md) · [Русский (upstream)](README.ru.md)
 
 [![Add to Morphe](https://img.shields.io/badge/Add%20to%20Morphe-1--Tap%20Install-1a73e8?style=for-the-badge&logo=android&logoColor=white)](https://morphe.software/add-source?github=EnesCevikdogan/OneGlassBoard)
 
