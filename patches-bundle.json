@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-03T10:03:06",
-  "description": "## [4.20.0](https://github.com/vortexnode/GboardSamsung/compare/v4.19.0...v4.20.0) (2026-12-03)\n\n### ✨ New Features\n\n* Keys Cafe-style key press effects, custom key sounds, 6 suggestion animations, 2D cursor veil & full README gallery ([#47](https://github.com/vortexnode/GboardSamsung/issues/47)) ([31f7387](https://github.com/vortexnode/GboardSamsung/commit/31f7387aef214e954883a806400a55ad52763734))",
-  "download_url": "https://github.com/vortexnode/GboardSamsung/releases/download/v4.20.0/patches-4.20.0.mpp",
+  "created_at": "2026-12-05T15:38:30",
+  "description": "## [4.20.1](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.1) (2026-12-05)\n\n### ✨ OneGlassBoard Features\n\n* Rootless Samsung One UI `View.semSetBlurInfo` Frosted Glass engine (Android 15/16+ `hidden_` resilient, 3-tier priority pipeline, Rounded Panel corner sync, Power Save / Reduce Transparency safety guards, active engine diagnostics)\n* Samsung-style Auto-Cap Shift: single Shift tap during auto-capitalization promotes directly to Caps Lock\n* Faster Samsung 2D cursor hold: reduced spacebar long-press delay from 300ms to 180ms and veil fade-in to 80ms",
+  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.1/patches-4.20.1.mpp",
   "signature_download_url": "",
-  "version": "4.20.0"
+  "version": "4.20.1"
 }
