@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T00:38:10",
-  "description": "## [4.20.5](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.5) (2026-12-06)\n\n### ✨ Background Color Vibrancy\n\n* **Frosted Glass — Background color vibrancy (`0%–100%`):** Replaced the previous border/rim overlay with a dynamic wallpaper-matched color vibrancy & saturation boost (`system_accent1`/`system_accent3` HSV chroma boost + `ColorMatrix` surface saturation) for richer, more vivid blurred keyboard backgrounds",
-  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.5/patches-4.20.5.mpp",
+  "created_at": "2026-12-06T00:55:10",
+  "description": "## [4.20.6](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.6) (2026-12-06)\n\n### 🧹 Cleanup\n\n* Reverted the experimental contrast/vibrancy overlay in Frosted Glass back to the clean `v4.20.3` blur behavior (SurfaceFlinger `blurRegions` on Android 17 / One UI 9 exposes only `radius`, `cornerRadii`, `alpha`, and `rect` without a rootless backdrop saturation knob)",
+  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.6/patches-4.20.6.mpp",
   "signature_download_url": "",
-  "version": "4.20.5"
+  "version": "4.20.6"
 }
