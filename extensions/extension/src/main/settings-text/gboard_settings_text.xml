@@ -177,48 +177,48 @@
         <translation locale="sw">Injini ya ukungu</translation>
     </string>
     <string name="gboard_patches_frosted_glass_contrast_title">
-        <translation locale="en">Glass contrast &amp; rim</translation>
-        <translation locale="ru">Контраст и грань стекла</translation>
-        <translation locale="uk">Контраст і грань скла</translation>
-        <translation locale="es">Contraste y borde de cristal</translation>
-        <translation locale="pt">Contraste e borda de vidro</translation>
-        <translation locale="de">Glaskontrast &amp; Kante</translation>
-        <translation locale="fr">Contraste et bord en verre</translation>
-        <translation locale="it">Contrasto e bordo in vetro</translation>
-        <translation locale="pl">Kontrast i krawędź szkła</translation>
-        <translation locale="tr">Cam kontrastı ve parlak kenar</translation>
-        <translation locale="ar">تباين وحافة الزجاج</translation>
-        <translation locale="fa">کنتراست و لبه شیشه</translation>
-        <translation locale="hi">ग्लास कंट्रास्ट और किनारा</translation>
-        <translation locale="zh">玻璃对比度与高光边框</translation>
-        <translation locale="ja">ガラスのコントラストと縁</translation>
-        <translation locale="ko">유리 대비 및 테두리</translation>
-        <translation locale="id">Kontras &amp; tepi kaca</translation>
-        <translation locale="vi">Độ tương phản &amp; viền kính</translation>
-        <translation locale="nl">Glascontrast &amp; rand</translation>
-        <translation locale="sw">Tofauti na ukingo wa kioo</translation>
+        <translation locale="en">Background color vibrancy</translation>
+        <translation locale="ru">Насыщенность цвета фона</translation>
+        <translation locale="uk">Насиченість кольору фону</translation>
+        <translation locale="es">Viveza de color del fondo</translation>
+        <translation locale="pt">Vivacidade da cor de fundo</translation>
+        <translation locale="de">Hintergrund-Farbsättigung</translation>
+        <translation locale="fr">Vivacité des couleurs du fond</translation>
+        <translation locale="it">Vividezza colore dello sfondo</translation>
+        <translation locale="pl">Nasycenie kolorów tła</translation>
+        <translation locale="tr">Arka plan renk canlılığı</translation>
+        <translation locale="ar">حيوية ألوان الخلفية</translation>
+        <translation locale="fa">اشباع و زنده‌نمایی رنگ پس‌زمینه</translation>
+        <translation locale="hi">बैकग्राउंड रंग जीवंतता</translation>
+        <translation locale="zh">背景色彩饱和度</translation>
+        <translation locale="ja">背景の色彩鮮やかさ</translation>
+        <translation locale="ko">배경 색상 생동감</translation>
+        <translation locale="id">Kecerahan warna latar belakang</translation>
+        <translation locale="vi">Độ rực rỡ màu nền</translation>
+        <translation locale="nl">Kleurverzadiging achtergrond</translation>
+        <translation locale="sw">Uhai wa rangi ya mandharinyuma</translation>
     </string>
     <string name="gboard_patches_frosted_glass_contrast_summary" formatted="false">
-        <translation locale="en">Liquid Glass frost sheen and luminous edge highlight (0 = off, 100 = strongest).</translation>
-        <translation locale="ru">Стеклянный контраст и светящаяся кромка Liquid Glass (0 = выкл., 100 = максимум).</translation>
-        <translation locale="uk">Скляний контраст і світна грань Liquid Glass (0 = вимк., 100 = максимум).</translation>
-        <translation locale="es">Brillo de cristal líquido y borde luminoso (0 = desactivado, 100 = máximo).</translation>
-        <translation locale="pt">Brilho de vidro líquido e borda luminosa (0 = desativado, 100 = máximo).</translation>
-        <translation locale="de">Liquid-Glass-Kontrast und leuchtende Kante (0 = aus, 100 = maximal).</translation>
-        <translation locale="fr">Reflet Liquid Glass et bord lumineux (0 = désactivé, 100 = maximum).</translation>
-        <translation locale="it">Contrasto Liquid Glass e bordo luminoso (0 = disattivato, 100 = massimo).</translation>
-        <translation locale="pl">Kontrast Liquid Glass i świetlista krawędź (0 = wył., 100 = maksimum).</translation>
-        <translation locale="tr">Liquid Glass parlak kenar çizgisi ve cam kontrastı (0 = kapalı, 100 = en yüksek).</translation>
-        <translation locale="ar">تباين الزجاج السائل وحافة مضيئة (0 = إيقاف، 100 = أقصى حد).</translation>
-        <translation locale="fa">درخشش شیشه مایع و لبه نورانی (0 = خاموش، 100 = بیشترین).</translation>
-        <translation locale="hi">लिक्विड ग्लास चमक और उज्ज्वल किनारा (0 = बंद, 100 = अधिकतम)।</translation>
-        <translation locale="zh">液态玻璃质感对比度与高光边框（0 = 关闭，100 = 最强）。</translation>
-        <translation locale="ja">リキッドガラスの質感コントラストと光の縁取り（0 = オフ、100 = 最大）。</translation>
-        <translation locale="ko">리퀴드 글래스 대비 및 빛나는 테두리 효과 (0 = 끔, 100 = 최대).</translation>
-        <translation locale="id">Kilau kaca cair dan tepi bercahaya (0 = mati, 100 = paling kuat).</translation>
-        <translation locale="vi">Độ tương phản kính lỏng và viền sáng (0 = tắt, 100 = mạnh nhất).</translation>
-        <translation locale="nl">Liquid Glass-contrast en lichtgevende rand (0 = uit, 100 = sterkst).</translation>
-        <translation locale="sw">Mwangaza wa kioo na ukingo unaong'aa (0 = zima, 100 = juu zaidi).</translation>
+        <translation locale="en">Boosts wallpaper color saturation and vibrancy behind the blurred keyboard (0 = off, 100 = most vivid).</translation>
+        <translation locale="ru">Повышает насыщенность и яркость цветов фона за размытой клавиатурой (0 = выкл., 100 = максимум).</translation>
+        <translation locale="uk">Підвищує насиченість і яскравість кольорів фону за розмитою клавіатурою (0 = вимк., 100 = максимум).</translation>
+        <translation locale="es">Aumenta la saturación y viveza del color del fondo tras el teclado desenfocado (0 = desactivado, 100 = más vivo).</translation>
+        <translation locale="pt">Aumenta a saturação e vivacidade das cores do fundo sob o teclado desfocado (0 = desativado, 100 = mais vivo).</translation>
+        <translation locale="de">Erhöht die Farbsättigung und Leuchtkraft hinter der unscharfen Tastatur (0 = aus, 100 = am lebhaftesten).</translation>
+        <translation locale="fr">Augmente la saturation et la vivacité des couleurs derrière le clavier flouté (0 = désactivé, 100 = maximal).</translation>
+        <translation locale="it">Aumenta la saturazione e la vividezza dei colori dietro la tastiera sfocata (0 = disattivato, 100 = massimo).</translation>
+        <translation locale="pl">Zwiększa nasycenie i żywość kolorów tła za rozmyta klawiaturą (0 = wył., 100 = maksimum).</translation>
+        <translation locale="tr">Bulanık klavye arka planındaki renk doygunluğunu ve canlılığını artırır (0 = kapalı, 100 = en canlı).</translation>
+        <translation locale="ar">يزيد من تشبع وحيوية ألوان الخلفية خلف لوحة المفاتيح المموهة (0 = إيقاف، 100 = الأكثر حيوية).</translation>
+        <translation locale="fa">اشباع و شادابی رنگ پس‌زمینه پشت صفحه‌کلید تار را افزایش می‌دهد (0 = خاموش، 100 = زنده‌ترین).</translation>
+        <translation locale="hi">ब्लर कीबोर्ड के पीछे बैकग्राउंड रंग की संतृप्ति और जीवंतता बढ़ाता है (0 = बंद, 100 = सबसे जीवंत)।</translation>
+        <translation locale="zh">提升模糊键盘背景的色彩饱和度与鲜艳度（0 = 关闭，100 = 最鲜艳）。</translation>
+        <translation locale="ja">ぼかしキーボード背面の色彩と鮮やかさを強調します（0 = オフ、100 = 最大）。</translation>
+        <translation locale="ko">흐린 키보드 배경의 색상 채도와 생동감을 높입니다 (0 = 끔, 100 = 최대).</translation>
+        <translation locale="id">Meningkatkan saturasi dan kecerahan warna di balik keyboard buram (0 = mati, 100 = paling cerah).</translation>
+        <translation locale="vi">Tăng độ bão hòa và sống động màu nền sau bàn phím mờ (0 = tắt, 100 = rực rỡ nhất).</translation>
+        <translation locale="nl">Verhoogt de kleurverzadiging en levendigheid achter het vervaagde toetsenbord (0 = uit, 100 = meest levendig).</translation>
+        <translation locale="sw">Huongeza ukolezi na uhai wa rangi nyuma ya kibodi yenye ukungu (0 = zima, 100 = juu zaidi).</translation>
     </string>
     <string name="gboard_patches_frosted_glass_contrast_hint" formatted="false">
         <translation locale="en">Enter a value from 0 to 100</translation>

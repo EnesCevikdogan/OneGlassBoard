@@ -6,6 +6,8 @@ import android.content.ContextWrapper;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -969,12 +971,10 @@ public final class GboardFrostedGlassRuntime {
             }
             if (state.localBlurView == keyboardRoot && state.localBlurDrawable != null) {
                 boolean nightMode = isNightMode(keyboardRoot.getContext());
-                float density = keyboardRoot.getResources() != null
-                        ? keyboardRoot.getResources().getDisplayMetrics().density : 1f;
                 ThemeBlurBackground existingBg = (ThemeBlurBackground) state.localCombinedBackground;
-                boolean contrastChanged = existingBg.updateGlassContrast(
-                        state.glassContrast, nightMode, density);
-                if (state.localRadiusPx != radiusPx || !shape.sameGeometry(state.localShape) || contrastChanged) {
+                boolean vibrancyChanged = existingBg.updateVibrancy(
+                        keyboardRoot.getContext(), state.glassContrast, nightMode);
+                if (state.localRadiusPx != radiusPx || !shape.sameGeometry(state.localShape) || vibrancyChanged) {
                     if (state.localRadiusPx != radiusPx || !shape.sameGeometry(state.localShape)) {
                         configureBlurDrawable(state.localBlurDrawable, radiusPx, shape);
                         existingBg.updateBounds(
@@ -1007,10 +1007,8 @@ public final class GboardFrostedGlassRuntime {
                 }
                 ThemeBlurBackground combined = new ThemeBlurBackground(original, (Drawable) blurDrawable);
                 combined.updateBounds(shape, keyboardRoot.getWidth(), keyboardRoot.getHeight(), joined);
-                float density = keyboardRoot.getResources() != null
-                        ? keyboardRoot.getResources().getDisplayMetrics().density : 1f;
-                combined.updateGlassContrast(
-                        state.glassContrast, isNightMode(keyboardRoot.getContext()), density);
+                combined.updateVibrancy(
+                        keyboardRoot.getContext(), state.glassContrast, isNightMode(keyboardRoot.getContext()));
                 combined.setBlurFailureListener(blurFailureListener(window, state));
                 keyboardRoot.setBackground(combined);
                 keyboardRoot.invalidate();
@@ -1201,18 +1199,19 @@ public final class GboardFrostedGlassRuntime {
         private Path joinedPath;
         private GboardFrostedGlassShape lastShape;
         private Path glassPath;
-        private int contrastPercent;
+        private int vibrancyPercent;
         private boolean nightMode;
-        private float density = 1f;
+        private int accentStartColor;
+        private int accentEndColor;
         private boolean shadersDirty = true;
-        private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint vibrancyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private android.graphics.ColorFilter originalThemeFilter;
+        private boolean themeFilterApplied;
 
         ThemeBlurBackground(Drawable theme, Drawable blur) {
             super(theme == null ? new Drawable[]{blur} : new Drawable[]{theme, blur}, blur);
             this.theme = theme;
-            sheenPaint.setStyle(Paint.Style.FILL);
-            rimPaint.setStyle(Paint.Style.STROKE);
+            vibrancyPaint.setStyle(Paint.Style.FILL);
         }
 
         void updateBounds(GboardFrostedGlassShape shape, int width, int height, boolean joined) {
@@ -1226,87 +1225,103 @@ public final class GboardFrostedGlassRuntime {
                     width - shape.bounds.right, height - shape.bounds.bottom);
         }
 
-        boolean updateGlassContrast(int contrastPercent, boolean nightMode, float density) {
-            int clamped = Math.max(0, Math.min(100, contrastPercent));
-            float safeDensity = density > 0f ? density : 1f;
-            if (this.contrastPercent == clamped
+        boolean updateVibrancy(Context context, int vibrancyPercent, boolean nightMode) {
+            int clamped = Math.max(0, Math.min(100, vibrancyPercent));
+            int start = resolveVibrantAccent(context, nightMode, true, clamped);
+            int end = resolveVibrantAccent(context, nightMode, false, clamped);
+            if (this.vibrancyPercent == clamped
                     && this.nightMode == nightMode
-                    && this.density == safeDensity) {
+                    && this.accentStartColor == start
+                    && this.accentEndColor == end) {
                 return false;
             }
-            this.contrastPercent = clamped;
+            this.vibrancyPercent = clamped;
             this.nightMode = nightMode;
-            this.density = safeDensity;
+            this.accentStartColor = start;
+            this.accentEndColor = end;
             this.shadersDirty = true;
+            applyThemeSaturationFilter(clamped);
             return true;
+        }
+
+        private void applyThemeSaturationFilter(int percent) {
+            Drawable target = opacityTarget(theme);
+            if (target == null) {
+                return;
+            }
+            if (percent <= 0) {
+                if (themeFilterApplied) {
+                    target.setColorFilter(originalThemeFilter);
+                    themeFilterApplied = false;
+                }
+                return;
+            }
+            if (!themeFilterApplied) {
+                originalThemeFilter = target.getColorFilter();
+                themeFilterApplied = true;
+            }
+            float t = percent / 100f;
+            ColorMatrix matrix = new ColorMatrix();
+            matrix.setSaturation(1f + 1.8f * t);
+            target.setColorFilter(new ColorMatrixColorFilter(matrix));
+        }
+
+        private static int resolveVibrantAccent(
+                Context context, boolean nightMode, boolean primary, int percent) {
+            int fallback = primary ? 0xFF7B61FF : 0xFFFF61C6;
+            int baseColor = fallback;
+            if (context != null) {
+                try {
+                    int resId = primary
+                            ? (nightMode ? android.R.color.system_accent1_400
+                                         : android.R.color.system_accent1_200)
+                            : (nightMode ? android.R.color.system_accent3_400
+                                         : android.R.color.system_accent3_200);
+                    baseColor = context.getColor(resId);
+                } catch (Throwable ignored) {
+                    baseColor = fallback;
+                }
+            }
+            float[] hsv = new float[3];
+            Color.colorToHSV(baseColor, hsv);
+            float t = percent / 100f;
+            // Boost chroma/saturation strongly while keeping vivid brightness so the blurred
+            // backdrop pops with rich color instead of grey wash.
+            hsv[1] = Math.min(1f, Math.max(hsv[1], 0.35f) + 0.55f * t);
+            hsv[2] = nightMode
+                    ? Math.min(1f, Math.max(hsv[2], 0.65f) + 0.25f * t)
+                    : Math.min(1f, Math.max(hsv[2], 0.85f) + 0.15f * t);
+            int alpha = Math.round((nightMode ? 115f : 128f) * t);
+            return Color.HSVToColor(Math.max(0, Math.min(255, alpha)), hsv);
         }
 
         @Override public void draw(Canvas canvas) {
             super.draw(canvas);
-            if (contrastPercent <= 0 || glassPath == null || lastShape == null) {
+            if (vibrancyPercent <= 0 || glassPath == null || lastShape == null) {
                 return;
             }
             try {
                 if (shadersDirty) {
-                    rebuildGlassShaders();
+                    Rect b = lastShape.bounds;
+                    float left = b.left;
+                    float top = b.top;
+                    float right = Math.max(b.right, b.left + 1);
+                    float bottom = Math.max(b.bottom, b.top + 1);
+                    vibrancyPaint.setShader(new LinearGradient(
+                            left, top, right, bottom,
+                            accentStartColor, accentEndColor,
+                            Shader.TileMode.CLAMP));
                     shadersDirty = false;
                 }
                 int saved = canvas.save();
                 try {
                     canvas.clipPath(glassPath);
-                    canvas.drawPath(glassPath, sheenPaint);
-                    canvas.drawPath(glassPath, rimPaint);
+                    canvas.drawPath(glassPath, vibrancyPaint);
                 } finally {
                     canvas.restoreToCount(saved);
                 }
             } catch (Throwable ignored) {
                 // Never disrupt frame drawing.
-            }
-        }
-
-        private void rebuildGlassShaders() {
-            Rect b = lastShape.bounds;
-            float top = b.top;
-            float bottom = Math.max(b.bottom, b.top + 1);
-            float t = contrastPercent / 100f;
-            if (nightMode) {
-                int topSheen = Color.argb(Math.round(48 * t), 255, 255, 255);
-                int midBody = Color.argb(Math.round(58 * t), 10, 12, 22);
-                int bottomSheen = Color.argb(Math.round(24 * t), 255, 255, 255);
-                sheenPaint.setShader(new LinearGradient(
-                        0f, top, 0f, bottom,
-                        new int[]{topSheen, midBody, bottomSheen},
-                        new float[]{0f, 0.38f, 1f},
-                        Shader.TileMode.CLAMP));
-
-                int rimTop = Color.argb(Math.round(165 * t), 255, 255, 255);
-                int rimMid = Color.argb(Math.round(55 * t), 255, 255, 255);
-                int rimBot = Color.argb(Math.round(75 * t), 255, 255, 255);
-                rimPaint.setStrokeWidth(2.4f * density);
-                rimPaint.setShader(new LinearGradient(
-                        0f, top, 0f, bottom,
-                        new int[]{rimTop, rimMid, rimBot},
-                        new float[]{0f, 0.45f, 1f},
-                        Shader.TileMode.CLAMP));
-            } else {
-                int topSheen = Color.argb(Math.round(108 * t), 255, 255, 255);
-                int midSheen = Color.argb(Math.round(46 * t), 255, 255, 255);
-                int bottomSheen = Color.argb(Math.round(76 * t), 255, 255, 255);
-                sheenPaint.setShader(new LinearGradient(
-                        0f, top, 0f, bottom,
-                        new int[]{topSheen, midSheen, bottomSheen},
-                        new float[]{0f, 0.42f, 1f},
-                        Shader.TileMode.CLAMP));
-
-                int rimTop = Color.argb(Math.round(225 * t), 255, 255, 255);
-                int rimMid = Color.argb(Math.round(85 * t), 255, 255, 255);
-                int rimBot = Color.argb(Math.round(135 * t), 255, 255, 255);
-                rimPaint.setStrokeWidth(2.6f * density);
-                rimPaint.setShader(new LinearGradient(
-                        0f, top, 0f, bottom,
-                        new int[]{rimTop, rimMid, rimBot},
-                        new float[]{0f, 0.45f, 1f},
-                        Shader.TileMode.CLAMP));
             }
         }
 
@@ -1578,6 +1593,9 @@ public final class GboardFrostedGlassRuntime {
         state.navigation.clear();
         state.navigationJoined = false;
         restoreAlphas(state.originalSurfaceAlphas);
+        if (state.localCombinedBackground instanceof ThemeBlurBackground combined) {
+            cleanupStep(() -> combined.updateVibrancy(null, 0, false));
+        }
         if (state.localBlurView != null && state.localBlurDrawable != null) {
             cleanupStep(() -> {
                 if (state.localBlurView.getBackground() == state.localCombinedBackground)
