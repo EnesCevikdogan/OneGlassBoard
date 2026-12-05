@@ -349,6 +349,64 @@ public final class GboardLongPressQuickActionsReflectionHandles {
         return resolveEventSubtypeField(event.getClass()).getInt(event);
     }
 
+    public Object[] findActionEntriesByName(Object metadata, String actionTypeName) throws Throwable {
+        if (metadata == null || actionTypeName == null) {
+            return null;
+        }
+        Object actionType = findEnumValueOrNull(pressActionType.getClass(), actionTypeName);
+        if (actionType == null) {
+            return null;
+        }
+        Object action = findExactAction(metadata, actionType);
+        if (action == null) {
+            return null;
+        }
+        Object[] entries = extractEntries(action);
+        return entries.length > 0 ? entries : null;
+    }
+
+    public boolean rewriteEventActionAndEntries(
+            Object event, String actionTypeName, Object[] entries) throws Throwable {
+        if (event == null || entries == null || entries.length == 0) {
+            return false;
+        }
+        if (actionTypeName != null) {
+            Object actionType = findEnumValueOrNull(pressActionType.getClass(), actionTypeName);
+            if (actionType == null) {
+                return false;
+            }
+            eventActionTypeField.set(event, actionType);
+        }
+        Object typedArray = Array.newInstance(actionEntryClass, entries.length);
+        System.arraycopy(entries, 0, typedArray, 0, entries.length);
+        eventEntriesField.set(event, typedArray);
+        return true;
+    }
+
+    public boolean rewriteEventKeycode(Object event, int keycode) throws Throwable {
+        if (event == null) {
+            return false;
+        }
+        Object typedArray = Array.newInstance(actionEntryClass, 1);
+        Array.set(typedArray, 0, entryConstructor.newInstance(
+                keycode, null, null, Integer.MAX_VALUE));
+        eventEntriesField.set(event, typedArray);
+        return true;
+    }
+
+    private static Object findEnumValueOrNull(Class<?> enumClass, String name) {
+        Object[] constants = enumClass.getEnumConstants();
+        if (constants == null) {
+            return null;
+        }
+        for (Object constant : constants) {
+            if (constant instanceof Enum<?> value && name.equals(value.name())) {
+                return constant;
+            }
+        }
+        return null;
+    }
+
     private Field resolveLongPressFutureField(Class<?> owner) throws IllegalAccessException {
         Field cached = longPressFutureField;
         if (cached != null) {

@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.inputmethod.InputConnection;
 import dev.jason.gboardpatches.extension.core.input.GboardEditorActions;
+import dev.jason.gboardpatches.extension.spacebargesture.GboardSamsungAutoCapShiftRuntime;
 import dev.jason.gboardpatches.extension.textshortcuts.GboardTextShortcutsRuntime;
 
 import java.lang.ref.WeakReference;
@@ -123,6 +124,8 @@ public final class GboardLongPressQuickActionsRuntime {
             int keyId = handles.extractKeyId(metadata);
             String pressText = handles.extractPressText(metadata);
             int selectedCode = handles.extractSelectedEventCode(event);
+            GboardSamsungAutoCapShiftRuntime.maybePromoteAutoCapShiftToCapsLock(
+                    service, event, metadata, actionTypeName, selectedCode, handles);
             if (shouldSuppressEnterOneHandedMode(
                     actionTypeName,
                     selectedCode,
