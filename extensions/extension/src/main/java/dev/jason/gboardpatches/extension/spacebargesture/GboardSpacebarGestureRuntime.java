@@ -151,6 +151,8 @@ public final class GboardSpacebarGestureRuntime {
         float touchSlop = ViewConfiguration.get(holder.getContext()).getScaledTouchSlop();
         boolean languageSwipeEnabled =
                 GboardSpacebarGestureSettings.isSpacebarLanguageSwipeEnabled(holder.getContext());
+        boolean wasTracking =
+                session.state.getState() == GboardSpacebarGestureState.State.SPACE_TRACKING;
         GboardSpacebarGestureState.MoveResult result = session.state.onMove(
                 event.getPointerId(pointerIndex),
                 getRawX(event, pointerIndex),
@@ -166,6 +168,20 @@ public final class GboardSpacebarGestureRuntime {
 
         if (result.sendCancel) {
             dispatchSyntheticCancel(holder, event);
+        }
+
+        // Immediate 0ms drag -> CURSOR_MODE transition: finish composing & show One UI cursor veil.
+        if (wasTracking && session.state.getState() == GboardSpacebarGestureState.State.CURSOR_MODE) {
+            InputMethodService service =
+                    activeService != null ? activeService : resolveInputMethodService(holder);
+            InputConnection connection = service == null ? null : service.getCurrentInputConnection();
+            if (connection == null) {
+                return abortOrReset(session);
+            }
+            EditorInfo currentEditor = service.getCurrentInputEditorInfo();
+            session.captureActiveEditor(currentEditor);
+            GboardSpacebarCursorSender.finishComposingText(connection);
+            GboardSpacebarCursorOverlay.show(holder, service);
         }
 
         if (result.languageDirection != GboardSpacebarGestureState.LanguageDirection.NONE) {

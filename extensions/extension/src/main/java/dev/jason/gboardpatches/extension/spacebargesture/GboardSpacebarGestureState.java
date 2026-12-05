@@ -26,13 +26,14 @@ public final class GboardSpacebarGestureState {
     }
 
     public static final long LONG_PRESS_TIMEOUT_MS = 180L;
-    public static final float MIN_SWIPE_SLOP_DP = 16f;
+    public static final float MIN_SWIPE_SLOP_DP = 14f;
     public static final float HORIZONTAL_DOMINANCE_RATIO = 1.25f;
-    public static final float VERTICAL_ABORT_RATIO = 1.5f;
-    public static final float CURSOR_STEP_DP = 10f;
-    public static final float VERTICAL_CURSOR_STEP_DP = 22f;
+    public static final float VERTICAL_ABORT_RATIO = 1.35f;
+    public static final float CURSOR_STEP_DP = 8f;
+    public static final float VERTICAL_CURSOR_STEP_DP = 16f;
     public static final int MAX_DPAD_STEPS_PER_MOVE = 6;
-    public static final int MAX_VERTICAL_STEPS_PER_MOVE = 2;
+    public static final int MAX_VERTICAL_STEPS_PER_MOVE = 3;
+    private static final float CROSS_AXIS_CLEAR_RATIO = 2.5f;
 
     private static final float ACCEL_MIN_SPEED_DP_PER_MS = 0.35f;
     private static final float ACCEL_MAX_SPEED_DP_PER_MS = 1.50f;
@@ -161,21 +162,18 @@ public final class GboardSpacebarGestureState {
         float safeDensity = density > 0f ? density : 1f;
 
         if (state == State.SPACE_TRACKING) {
-            lastX = rawX;
-            lastY = rawY;
-            lastEventTime = eventTime;
-
             float dx = rawX - downX;
             float dy = rawY - downY;
             float absDx = Math.abs(dx);
             float absDy = Math.abs(dy);
             float swipeThreshold = Math.max(Math.max(touchSlop, 0f), MIN_SWIPE_SLOP_DP * safeDensity);
 
-            if (absDx >= swipeThreshold && absDx >= absDy * HORIZONTAL_DOMINANCE_RATIO) {
-                if (!languageSwipeEnabled) {
-                    reset();
-                    return MoveResult.NOT_CONSUMED;
-                }
+            if (languageSwipeEnabled
+                    && absDx >= swipeThreshold
+                    && absDx >= absDy * HORIZONTAL_DOMINANCE_RATIO) {
+                lastX = rawX;
+                lastY = rawY;
+                lastEventTime = eventTime;
                 state = State.LANGUAGE_SWIPE_CONSUMED;
                 LanguageDirection direction = dx > 0f
                         ? LanguageDirection.NEXT
@@ -183,15 +181,39 @@ public final class GboardSpacebarGestureState {
                 return new MoveResult(true, true, direction, 0, 0);
             }
 
-            if (absDy >= swipeThreshold && absDy >= absDx * VERTICAL_ABORT_RATIO) {
-                reset();
-                return MoveResult.NOT_CONSUMED;
+            // Immediate 0ms 2D cursor activation:
+            // - When language swipe is disabled: any drag past threshold enters CURSOR_MODE immediately.
+            // - When language swipe is enabled: vertical drag past threshold enters CURSOR_MODE immediately.
+            boolean immediateCursor = (!languageSwipeEnabled && (absDx >= swipeThreshold || absDy >= swipeThreshold))
+                    || (absDy >= swipeThreshold && absDy >= absDx * VERTICAL_ABORT_RATIO);
+            if (immediateCursor) {
+                state = State.CURSOR_MODE;
+                cursorAccumulatorDp = 0f;
+                verticalCursorAccumulatorDp = 0f;
+                lastX = rawX;
+                lastY = rawY;
+                lastEventTime = eventTime;
+                int initialHSteps = 0;
+                int initialVSteps = 0;
+                if (absDx >= absDy) {
+                    float stepDp = dx / safeDensity;
+                    initialHSteps = Math.max(-MAX_DPAD_STEPS_PER_MOVE,
+                            Math.min(MAX_DPAD_STEPS_PER_MOVE, (int) (stepDp / CURSOR_STEP_DP)));
+                } else {
+                    float stepDp = dy / safeDensity;
+                    initialVSteps = Math.max(-MAX_VERTICAL_STEPS_PER_MOVE,
+                            Math.min(MAX_VERTICAL_STEPS_PER_MOVE, (int) (stepDp / VERTICAL_CURSOR_STEP_DP)));
+                }
+                return new MoveResult(true, true, LanguageDirection.NONE, initialHSteps, initialVSteps);
             }
 
+            lastX = rawX;
+            lastY = rawY;
+            lastEventTime = eventTime;
             return MoveResult.NOT_CONSUMED;
         }
 
-        // state == State.CURSOR_MODE: Samsung-style axis-dominant 2D cursor translation.
+        // state == State.CURSOR_MODE: fluid 2D touchpad cursor translation with soft cross-axis damping.
         float deltaX = rawX - lastX;
         float deltaY = rawY - lastY;
         long dtMs = eventTime > lastEventTime ? (eventTime - lastEventTime) : 0L;
@@ -203,7 +225,12 @@ public final class GboardSpacebarGestureState {
             return MoveResult.CONSUMED_NO_OP;
         }
 
-        if (Math.abs(deltaX) >= Math.abs(deltaY)) {
+        float absDeltaX = Math.abs(deltaX);
+        float absDeltaY = Math.abs(deltaY);
+        int clampedSteps = 0;
+        int clampedVerticalSteps = 0;
+
+        if (deltaX != 0f) {
             float deltaDpX = deltaX / safeDensity;
             if ((cursorAccumulatorDp > 0f && deltaDpX < 0f)
                     || (cursorAccumulatorDp < 0f && deltaDpX > 0f)) {
@@ -211,47 +238,48 @@ public final class GboardSpacebarGestureState {
             }
             float multiplier = computeAccelerationMultiplier(Math.abs(deltaDpX), dtMs);
             cursorAccumulatorDp += deltaDpX * multiplier;
-
             int rawSteps = (int) (cursorAccumulatorDp / CURSOR_STEP_DP);
-            if (rawSteps == 0) {
-                return MoveResult.CONSUMED_NO_OP;
+            if (rawSteps != 0) {
+                clampedSteps = Math.max(-MAX_DPAD_STEPS_PER_MOVE,
+                        Math.min(MAX_DPAD_STEPS_PER_MOVE, rawSteps));
+                if (clampedSteps != rawSteps) {
+                    cursorAccumulatorDp = 0f;
+                } else {
+                    cursorAccumulatorDp -= clampedSteps * CURSOR_STEP_DP;
+                }
+                if (absDeltaX > absDeltaY * CROSS_AXIS_CLEAR_RATIO) {
+                    verticalCursorAccumulatorDp = 0f;
+                }
             }
-
-            int clampedSteps = Math.max(-MAX_DPAD_STEPS_PER_MOVE,
-                    Math.min(MAX_DPAD_STEPS_PER_MOVE, rawSteps));
-            if (clampedSteps != rawSteps) {
-                cursorAccumulatorDp = 0f;
-            } else {
-                cursorAccumulatorDp -= clampedSteps * CURSOR_STEP_DP;
-            }
-            // Clear cross-axis accumulator on step to prevent diagonal line-jump drift.
-            verticalCursorAccumulatorDp = 0f;
-            return new MoveResult(true, false, LanguageDirection.NONE, clampedSteps, 0);
         }
 
-        float deltaDpY = deltaY / safeDensity;
-        if ((verticalCursorAccumulatorDp > 0f && deltaDpY < 0f)
-                || (verticalCursorAccumulatorDp < 0f && deltaDpY > 0f)) {
-            verticalCursorAccumulatorDp = 0f;
+        if (deltaY != 0f) {
+            float deltaDpY = deltaY / safeDensity;
+            if ((verticalCursorAccumulatorDp > 0f && deltaDpY < 0f)
+                    || (verticalCursorAccumulatorDp < 0f && deltaDpY > 0f)) {
+                verticalCursorAccumulatorDp = 0f;
+            }
+            float vMultiplier = computeVerticalAccelerationMultiplier(Math.abs(deltaDpY), dtMs);
+            verticalCursorAccumulatorDp += deltaDpY * vMultiplier;
+            int rawVerticalSteps = (int) (verticalCursorAccumulatorDp / VERTICAL_CURSOR_STEP_DP);
+            if (rawVerticalSteps != 0) {
+                clampedVerticalSteps = Math.max(-MAX_VERTICAL_STEPS_PER_MOVE,
+                        Math.min(MAX_VERTICAL_STEPS_PER_MOVE, rawVerticalSteps));
+                if (clampedVerticalSteps != rawVerticalSteps) {
+                    verticalCursorAccumulatorDp = 0f;
+                } else {
+                    verticalCursorAccumulatorDp -= clampedVerticalSteps * VERTICAL_CURSOR_STEP_DP;
+                }
+                if (absDeltaY > absDeltaX * CROSS_AXIS_CLEAR_RATIO) {
+                    cursorAccumulatorDp = 0f;
+                }
+            }
         }
-        float vMultiplier = computeVerticalAccelerationMultiplier(Math.abs(deltaDpY), dtMs);
-        verticalCursorAccumulatorDp += deltaDpY * vMultiplier;
 
-        int rawVerticalSteps = (int) (verticalCursorAccumulatorDp / VERTICAL_CURSOR_STEP_DP);
-        if (rawVerticalSteps == 0) {
+        if (clampedSteps == 0 && clampedVerticalSteps == 0) {
             return MoveResult.CONSUMED_NO_OP;
         }
-
-        int clampedVerticalSteps = Math.max(-MAX_VERTICAL_STEPS_PER_MOVE,
-                Math.min(MAX_VERTICAL_STEPS_PER_MOVE, rawVerticalSteps));
-        if (clampedVerticalSteps != rawVerticalSteps) {
-            verticalCursorAccumulatorDp = 0f;
-        } else {
-            verticalCursorAccumulatorDp -= clampedVerticalSteps * VERTICAL_CURSOR_STEP_DP;
-        }
-        // Clear cross-axis accumulator on step to prevent diagonal horizontal drift.
-        cursorAccumulatorDp = 0f;
-        return new MoveResult(true, false, LanguageDirection.NONE, 0, clampedVerticalSteps);
+        return new MoveResult(true, false, LanguageDirection.NONE, clampedSteps, clampedVerticalSteps);
     }
 
     public LongPressResult onLongPressTimeout() {

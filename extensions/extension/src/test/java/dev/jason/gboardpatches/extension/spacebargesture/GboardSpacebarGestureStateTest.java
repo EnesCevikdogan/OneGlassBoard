@@ -82,23 +82,27 @@ public final class GboardSpacebarGestureStateTest {
     }
 
     @Test
-    public void disablingLanguageSwipeDoesNotAffectLongPressCursorControl() {
+    public void disablingLanguageSwipeActivatesImmediate2dCursorControl() {
         GboardSpacebarGestureState state = new GboardSpacebarGestureState();
 
-        // Horizontal swipe with languageSwipeEnabled = false must NOT switch language or consume.
+        // Horizontal drag with languageSwipeEnabled = false immediately enters CURSOR_MODE (0ms hold).
         state.beginSpaceTracking(0, 500f, 1800f, 1000L);
-        GboardSpacebarGestureState.MoveResult swipeDisabled =
+        GboardSpacebarGestureState.MoveResult immediateCursor =
                 state.onMove(0, 580f, 1800f, DENSITY, TOUCH_SLOP, 1080L, false);
-        Assert.assertFalse(swipeDisabled.consumed);
+        Assert.assertTrue(immediateCursor.consumed);
+        Assert.assertTrue(immediateCursor.sendCancel);
         Assert.assertEquals(GboardSpacebarGestureState.LanguageDirection.NONE,
-                swipeDisabled.languageDirection);
+                immediateCursor.languageDirection);
+        Assert.assertTrue(immediateCursor.dpadSteps > 0);
+        Assert.assertEquals(GboardSpacebarGestureState.State.CURSOR_MODE, state.getState());
+        Assert.assertTrue(state.onUpOrCancel());
         Assert.assertEquals(GboardSpacebarGestureState.State.IDLE, state.getState());
 
-        // Long-press cursor control must STILL work cleanly when languageSwipeEnabled = false.
+        // Long-press cursor control also works cleanly when languageSwipeEnabled = false.
         state.beginSpaceTracking(0, 500f, 1800f, 2000L);
         Assert.assertTrue(state.onLongPressTimeout().activated);
         GboardSpacebarGestureState.MoveResult cursorMove =
-                state.onMove(0, 530f, 1800f, DENSITY, TOUCH_SLOP, 2400L, false);
+                state.onMove(0, 524f, 1800f, DENSITY, TOUCH_SLOP, 2400L, false);
         Assert.assertTrue(cursorMove.consumed);
         Assert.assertEquals(1, cursorMove.dpadSteps);
         Assert.assertTrue(state.onUpOrCancel());
@@ -139,18 +143,18 @@ public final class GboardSpacebarGestureStateTest {
         Assert.assertEquals(-GboardSpacebarGestureState.MAX_VERTICAL_STEPS_PER_MOVE,
                 vertical.verticalDpadSteps);
 
-        // Slow precision right drag: 30px = 10dp -> exactly +1 step (DPAD_RIGHT).
+        // Slow precision right drag: 24px = 8dp -> exactly +1 step (DPAD_RIGHT).
         GboardSpacebarGestureState.MoveResult rightStep =
-                state.onMove(0, 530f, 1650f, DENSITY, TOUCH_SLOP, 1400L);
+                state.onMove(0, 524f, 1650f, DENSITY, TOUCH_SLOP, 1400L);
         Assert.assertTrue(rightStep.consumed);
         Assert.assertFalse(rightStep.sendCancel);
         Assert.assertEquals(GboardSpacebarGestureState.LanguageDirection.NONE,
                 rightStep.languageDirection);
         Assert.assertEquals(1, rightStep.dpadSteps);
 
-        // Slow precision left drag: -60px = -20dp over 100ms -> -2 steps (DPAD_LEFT).
+        // Slow precision left drag: -48px = -16dp over 100ms -> -2 steps (DPAD_LEFT).
         GboardSpacebarGestureState.MoveResult leftSteps =
-                state.onMove(0, 470f, 1650f, DENSITY, TOUCH_SLOP, 1500L);
+                state.onMove(0, 476f, 1650f, DENSITY, TOUCH_SLOP, 1500L);
         Assert.assertTrue(leftSteps.consumed);
         Assert.assertEquals(-2, leftSteps.dpadSteps);
 
@@ -170,12 +174,12 @@ public final class GboardSpacebarGestureStateTest {
         state.beginSpaceTracking(0, 500f, 1800f, 1000L);
         state.onLongPressTimeout();
 
-        // Accumulate +9dp (below 10dp step threshold).
+        // Accumulate +7dp (21px, below 8dp step threshold).
         GboardSpacebarGestureState.MoveResult partialRight =
-                state.onMove(0, 527f, 1800f, DENSITY, TOUCH_SLOP, 1380L);
+                state.onMove(0, 521f, 1800f, DENSITY, TOUCH_SLOP, 1380L);
         Assert.assertEquals(0, partialRight.dpadSteps);
 
-        // Immediately reverse -10dp: must emit -1 step instead of only cancelling +9dp.
+        // Immediately reverse -8dp (-24px): must emit -1 step instead of only cancelling +7dp.
         GboardSpacebarGestureState.MoveResult reverseLeft =
                 state.onMove(0, 497f, 1800f, DENSITY, TOUCH_SLOP, 1460L);
         Assert.assertEquals(-1, reverseLeft.dpadSteps);
@@ -248,15 +252,16 @@ public final class GboardSpacebarGestureStateTest {
     }
 
     @Test
-    public void predominantlyVerticalDragAbortsTrackingWithoutTriggeringSwipeOrCursor() {
+    public void predominantlyVerticalDragImmediatelyActivates2dCursorMode() {
         GboardSpacebarGestureState state = new GboardSpacebarGestureState();
         state.beginSpaceTracking(0, 500f, 1800f, 1000L);
 
         GboardSpacebarGestureState.MoveResult vertical =
                 state.onMove(0, 505f, 1720f, DENSITY, TOUCH_SLOP, 1060L);
-        Assert.assertFalse(vertical.consumed);
-        Assert.assertFalse(vertical.sendCancel);
-        Assert.assertEquals(GboardSpacebarGestureState.State.IDLE, state.getState());
+        Assert.assertTrue(vertical.consumed);
+        Assert.assertTrue(vertical.sendCancel);
+        Assert.assertTrue(vertical.verticalDpadSteps < 0);
+        Assert.assertEquals(GboardSpacebarGestureState.State.CURSOR_MODE, state.getState());
         Assert.assertFalse(state.onLongPressTimeout().activated);
     }
 
@@ -288,32 +293,32 @@ public final class GboardSpacebarGestureStateTest {
         state.beginSpaceTracking(0, 500f, 1800f, 1000L);
         Assert.assertTrue(state.onLongPressTimeout().activated);
 
-        // Small vertical drag below 22dp threshold (15dp = 45px) accumulates without stepping.
+        // Small vertical drag below 16dp threshold (10dp = 30px) accumulates without stepping.
         GboardSpacebarGestureState.MoveResult partialDown =
-                state.onMove(0, 500f, 1845f, DENSITY, TOUCH_SLOP, 1400L);
+                state.onMove(0, 500f, 1830f, DENSITY, TOUCH_SLOP, 1400L);
         Assert.assertEquals(0, partialDown.verticalDpadSteps);
         Assert.assertEquals(0, partialDown.dpadSteps);
 
-        // Horizontal step (+10dp = 30px) resets perpendicular vertical accumulator (anti-drift).
+        // Pure horizontal step (+8dp = 24px) resets perpendicular vertical accumulator (anti-drift).
         GboardSpacebarGestureState.MoveResult rightStep =
-                state.onMove(0, 530f, 1845f, DENSITY, TOUCH_SLOP, 1500L);
+                state.onMove(0, 524f, 1830f, DENSITY, TOUCH_SLOP, 1500L);
         Assert.assertEquals(1, rightStep.dpadSteps);
         Assert.assertEquals(0, rightStep.verticalDpadSteps);
 
-        // Another +10dp down must NOT trigger a line jump because vertical accumulator was cleared.
+        // Another +10dp down (30px) must NOT trigger a line jump because vertical accumulator was cleared.
         GboardSpacebarGestureState.MoveResult smallDown =
-                state.onMove(0, 530f, 1875f, DENSITY, TOUCH_SLOP, 1600L);
+                state.onMove(0, 524f, 1860f, DENSITY, TOUCH_SLOP, 1600L);
         Assert.assertEquals(0, smallDown.verticalDpadSteps);
 
-        // Immediate upward reversal (-22dp = -66px) emits exactly -1 vertical step (DPAD_UP).
+        // Immediate upward reversal (-16dp = -48px) emits exactly -1 vertical step (DPAD_UP).
         GboardSpacebarGestureState.MoveResult upStep =
-                state.onMove(0, 530f, 1809f, DENSITY, TOUCH_SLOP, 1750L);
+                state.onMove(0, 524f, 1812f, DENSITY, TOUCH_SLOP, 1750L);
         Assert.assertEquals(-1, upStep.verticalDpadSteps);
         Assert.assertEquals(0, upStep.dpadSteps);
 
-        // Downward step (+22dp = +66px) emits +1 vertical step (DPAD_DOWN).
+        // Downward step (+16dp = +48px) emits +1 vertical step (DPAD_DOWN).
         GboardSpacebarGestureState.MoveResult downStep =
-                state.onMove(0, 530f, 1875f, DENSITY, TOUCH_SLOP, 1900L);
+                state.onMove(0, 524f, 1860f, DENSITY, TOUCH_SLOP, 1900L);
         Assert.assertEquals(1, downStep.verticalDpadSteps);
         Assert.assertEquals(0, downStep.dpadSteps);
     }
