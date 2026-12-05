@@ -145,6 +145,11 @@ public final class GboardKeyEffectsBackgroundDrawable extends Drawable {
     }
 
     @Override
+    public int getAlpha() {
+        return delegate != null ? delegate.getAlpha() : 255;
+    }
+
+    @Override
     public void setColorFilter(ColorFilter colorFilter) {
         if (delegate != null) delegate.setColorFilter(colorFilter);
     }

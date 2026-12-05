@@ -152,6 +152,38 @@ public class GboardFrostedGlassKeyOpacityTest {
         }
     }
 
+    @Test public void keyCapEffectWrapperPreservesFrostedGlassKeyAlpha() throws Exception {
+        try (Fixture f = new Fixture()) {
+            GradientDrawable keyBg = new GradientDrawable();
+            keyBg.setColor(Color.WHITE);
+            FrameLayout key = new FrameLayout(f.activity.get());
+            key.setTag(".keytop");
+            key.setBackground(new InsetDrawable(keyBg, 3));
+            f.root.addView(key);
+            f.keys(77);
+            f.apply();
+            assertEquals(77, keyBg.getAlpha());
+
+            // Simulate Keys Cafe key press wrapping the key's background in GboardKeyCapEffectDrawable.
+            dev.jason.gboardpatches.extension.keyeffects.GboardKeyCapEffectDrawable wrapper =
+                    new dev.jason.gboardpatches.extension.keyeffects.GboardKeyCapEffectDrawable(
+                            key.getBackground(), key, false);
+            key.setBackground(wrapper);
+
+            f.apply();
+            assertEquals(77, keyBg.getAlpha());
+            assertEquals(77, wrapper.getAlpha());
+
+            f.keys(120);
+            f.apply();
+            assertEquals(120, keyBg.getAlpha());
+            assertEquals(120, wrapper.getAlpha());
+
+            f.restore();
+            assertEquals(255, keyBg.getAlpha());
+        }
+    }
+
     static final class Fixture implements AutoCloseable {
         final ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup();
         final Window window = activity.get().getWindow();

@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-06T00:55:10",
-  "description": "## [4.20.6](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.6) (2026-12-06)\n\n### 🧹 Cleanup\n\n* Reverted the experimental contrast/vibrancy overlay in Frosted Glass back to the clean `v4.20.3` blur behavior (SurfaceFlinger `blurRegions` on Android 17 / One UI 9 exposes only `radius`, `cornerRadii`, `alpha`, and `rect` without a rootless backdrop saturation knob)",
-  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.6/patches-4.20.6.mpp",
+  "created_at": "2026-12-06T01:06:15",
+  "description": "## [4.20.7](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.7) (2026-12-06)\n\n### 🐛 Bug Fixes & Improvements\n\n* **Frosted Glass + Keys Cafe Key Transparency Fix:** Unwrapped `GboardKeyCapEffectDrawable` and `GboardKeyEffectsBackgroundDrawable` in `GboardFrostedGlassRuntime.opacityTarget()` (and delegated `getAlpha()`), so keys no longer snap to 100% opaque after being pressed when Key Press Effects and custom key transparency are both enabled\n* **New Settings Highlight:** Wired OneGlassBoard settings highlights to `BuildConfig.PATCH_VERSION` so newly added features display the teal highlight dot\n* **Automatic What's New Sheet:** Replaced hardcoded `4.20.0` with `BuildConfig.PATCH_VERSION` in `GboardWhatsNewSheet` and added 20-locale OneGlassBoard release notes so the changelog dialog automatically appears on first launch after every update",
+  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.7/patches-4.20.7.mpp",
   "signature_download_url": "",
-  "version": "4.20.6"
+  "version": "4.20.7"
 }

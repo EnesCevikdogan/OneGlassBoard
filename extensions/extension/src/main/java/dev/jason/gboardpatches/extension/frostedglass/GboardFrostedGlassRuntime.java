@@ -40,6 +40,8 @@ import org.lsposed.hiddenapibypass.HiddenApiBypass;
 import androidx.annotation.RequiresApi;
 
 import dev.jason.gboardpatches.extension.flagsettings.GboardFlagRuntimeContext;
+import dev.jason.gboardpatches.extension.keyeffects.GboardKeyCapEffectDrawable;
+import dev.jason.gboardpatches.extension.keyeffects.GboardKeyEffectsBackgroundDrawable;
 import dev.jason.gboardpatches.extension.roundedkeyboard.GboardRoundedKeyboardRuntime;
 
 /** Android public-API runtime for a bounded IME background blur. */
@@ -1410,9 +1412,18 @@ public final class GboardFrostedGlassRuntime {
 
     private static Drawable opacityTarget(Drawable drawable) {
         // Some stock wrappers intentionally reject setAlpha; their public child still
-        // supports it. Keep the wrapper installed so its outline/state/shape remain stock.
-        for (int depth = 0; depth < 16 && drawable instanceof DrawableWrapper wrapper; depth++) {
-            drawable = wrapper.getDrawable();
+        // supports it. Also unwrap Keys Cafe effect wrappers so keycap/surface opacity
+        // stays intact and never gets pruned back to opaque after a key press.
+        for (int depth = 0; depth < 16 && drawable != null; depth++) {
+            if (drawable instanceof DrawableWrapper wrapper) {
+                drawable = wrapper.getDrawable();
+            } else if (drawable instanceof GboardKeyCapEffectDrawable cap) {
+                drawable = cap.getDelegate();
+            } else if (drawable instanceof GboardKeyEffectsBackgroundDrawable bg) {
+                drawable = bg.getDelegate();
+            } else {
+                break;
+            }
         }
         return drawable;
     }

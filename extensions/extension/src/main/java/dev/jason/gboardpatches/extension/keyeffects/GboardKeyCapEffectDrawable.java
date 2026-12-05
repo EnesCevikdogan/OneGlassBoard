@@ -157,6 +157,11 @@ public final class GboardKeyCapEffectDrawable extends Drawable {
     }
 
     @Override
+    public int getAlpha() {
+        return delegate != null ? delegate.getAlpha() : super.getAlpha();
+    }
+
+    @Override
     public void setColorFilter(ColorFilter colorFilter) {
         if (delegate != null) delegate.setColorFilter(colorFilter);
     }

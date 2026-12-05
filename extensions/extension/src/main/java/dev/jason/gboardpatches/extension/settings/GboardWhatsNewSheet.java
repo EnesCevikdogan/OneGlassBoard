@@ -44,6 +44,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import dev.jason.gboardpatches.extension.BuildConfig;
 import dev.jason.gboardpatches.extension.R;
 
 /**
@@ -52,7 +53,7 @@ import dev.jason.gboardpatches.extension.R;
  * version history accordion (auto-expanded when the user skipped earlier releases).
  */
 final class GboardWhatsNewSheet {
-    static final String CURRENT_PATCHES_VERSION = "4.20.0";
+    static final String CURRENT_PATCHES_VERSION = BuildConfig.PATCH_VERSION;
 
     static final class ReleaseEntry {
         final String version;
@@ -67,6 +68,15 @@ final class GboardWhatsNewSheet {
     }
 
     private static final List<ReleaseEntry> RELEASES = Collections.unmodifiableList(Arrays.asList(
+            new ReleaseEntry(
+                    CURRENT_PATCHES_VERSION,
+                    new int[] {
+                            R.string.gboard_patches_whats_new_oneglass_item_1,
+                            R.string.gboard_patches_whats_new_oneglass_item_2,
+                            R.string.gboard_patches_whats_new_oneglass_item_3,
+                            R.string.gboard_patches_whats_new_oneglass_item_4
+                    },
+                    false),
             new ReleaseEntry(
                     "4.20.0",
                     new int[] {
