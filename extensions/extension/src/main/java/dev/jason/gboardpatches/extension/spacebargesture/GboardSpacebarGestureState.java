@@ -3,7 +3,7 @@ package dev.jason.gboardpatches.extension.spacebargesture;
 /**
  * Pure JVM state machine for Samsung-style spacebar gestures:
  * tap (space), horizontal swipe before long-press (NEXT/PREVIOUS language),
- * and hold (~300 ms) + 2D drag (left/right/up/down cursor control).
+ * and hold (~180 ms) + 2D drag (left/right/up/down cursor control).
  */
 public final class GboardSpacebarGestureState {
     public enum State {
@@ -25,7 +25,7 @@ public final class GboardSpacebarGestureState {
         PREVIOUS
     }
 
-    public static final long LONG_PRESS_TIMEOUT_MS = 300L;
+    public static final long LONG_PRESS_TIMEOUT_MS = 180L;
     public static final float MIN_SWIPE_SLOP_DP = 16f;
     public static final float HORIZONTAL_DOMINANCE_RATIO = 1.25f;
     public static final float VERTICAL_ABORT_RATIO = 1.5f;

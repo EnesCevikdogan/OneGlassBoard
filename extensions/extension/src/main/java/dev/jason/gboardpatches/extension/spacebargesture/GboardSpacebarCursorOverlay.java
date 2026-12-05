@@ -185,7 +185,7 @@ public final class GboardSpacebarCursorOverlay {
             invalidate();
             animate()
                     .alpha(1f)
-                    .setDuration(140L)
+                    .setDuration(80L)
                     .withEndAction(null)
                     .start();
         }
