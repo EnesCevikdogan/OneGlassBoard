@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.graphics.Path;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Outline;
 import android.graphics.drawable.Drawable;
@@ -39,6 +40,7 @@ import org.lsposed.hiddenapibypass.HiddenApiBypass;
 import androidx.annotation.RequiresApi;
 
 import dev.jason.gboardpatches.extension.flagsettings.GboardFlagRuntimeContext;
+import dev.jason.gboardpatches.extension.roundedkeyboard.GboardRoundedKeyboardRuntime;
 
 /** Android public-API runtime for a bounded IME background blur. */
 @RequiresApi(Build.VERSION_CODES.S)
@@ -364,6 +366,10 @@ public final class GboardFrostedGlassRuntime {
         state.preDrawObserver = listener;
     }
 
+    public static boolean isStandardBlurSupported(Context context) {
+        return canUseBackgroundBlur(context);
+    }
+
     private static boolean canUseBackgroundBlur(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || context == null) {
             return false;
@@ -435,6 +441,22 @@ public final class GboardFrostedGlassRuntime {
                 state.customOpacity = GboardFrostedGlassSettingsRuntime.customOpacityPercent();
                 state.customKeyOpacity = GboardFrostedGlassSettingsRuntime.customKeyOpacity();
                 state.navigationEnabled = GboardFrostedGlassSettingsRuntime.isSeamlessNavBarEnabled();
+                if (SamsungSemBlurAdapter.isSamsungDevice()) {
+                    String suppression = SamsungSemBlurAdapter.suppressionReason(context);
+                    state.samsungBlurSuppressed = suppression != null;
+                    if (!java.util.Objects.equals(suppression, state.samsungSuppressionReason)) {
+                        state.samsungSuppressionReason = suppression;
+                        if (suppression != null) {
+                            Log.d(SamsungSemBlurAdapter.TAG,
+                                    "Samsung blur suppressed: " + suppression);
+                        }
+                    }
+                    state.roundedPanelRadiiPx = resolveRoundedPanelRadiiPx(context);
+                } else {
+                    state.samsungBlurSuppressed = false;
+                    state.samsungSuppressionReason = null;
+                    state.roundedPanelRadiiPx = null;
+                }
                 state.settingsLoaded = true;
                 state.settingsLoadedAt = SystemClock.uptimeMillis();
             }
@@ -447,9 +469,28 @@ public final class GboardFrostedGlassRuntime {
             // alive until the semantic root arrives instead of disposing this session.
             View root = resolveKeyboardRoot(decor, state);
             if (root == null || !root.isAttachedToWindow()) return;
+            boolean standardBlur = canUseBackgroundBlur(context);
+            if (!standardBlur && SamsungSemBlurAdapter.isSamsungDevice()) {
+                if (state.samsungBlurSuppressed || radiusPx <= 0) {
+                    clearSamsungBlur(state);
+                    disable(window);
+                    return;
+                }
+                if (SamsungSemBlurAdapter.isSupported()
+                        && applySamsungSemBlur(window, decor, root, radiusPx, customOpacity, state)) {
+                    state.ready = true;
+                    return;
+                }
+                clearSamsungBlur(state);
+                disable(window);
+                return;
+            }
+            if (state.samsungBlurView != null) {
+                clearSamsungBlur(state);
+            }
             if (state.windowBackgroundChanged && state.windowBlurRoot == root) {
                 GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(root, root.getBackground());
-                if (canUseBackgroundBlur(context) && isBoundedSurface(window)
+                if (standardBlur && isBoundedSurface(window)
                         && canUseWindowShape(window, root, shape, state.location)) {
                     applyWindowBlur(window, root, shape, radiusPx, customOpacity, state);
                     reconcileWindowStrip(window, root, customOpacity, state);
@@ -468,7 +509,7 @@ public final class GboardFrostedGlassRuntime {
                 return;
             }
             GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(root, root.getBackground());
-            if (!canUseBackgroundBlur(context)
+            if (!standardBlur
                     || state.localBlurDrawable != null || state.localRenderNode != null
                     || !isBoundedSurface(window) || !canUseWindowShape(window, root, shape, state.location)) {
                 disable(window);
@@ -479,6 +520,142 @@ public final class GboardFrostedGlassRuntime {
             state.ready = true;
         } catch (Throwable ignored) {
             disable(window);
+        }
+    }
+
+    private static boolean applySamsungSemBlur(
+            Window window,
+            View decor,
+            View keyboardRoot,
+            int radiusPx,
+            int customOpacity,
+            State state) {
+        if (keyboardRoot == null || radiusPx <= 0) {
+            return false;
+        }
+        if (state.localBlurDrawable != null) {
+            restoreLocalBackground(state);
+        }
+        if (state.localRenderNode != null) {
+            cleanupStep(() -> {
+                try {
+                    clearRenderNode(state);
+                } catch (ReflectiveOperationException ignored) {
+                    // Best-effort cleanup of another backend.
+                }
+            });
+            state.localRenderNode = null;
+            state.localRenderRoot = null;
+        }
+        if (state.windowBlurApplied) {
+            cleanupStep(() -> window.setBackgroundBlurRadius(0));
+            state.windowBlurApplied = false;
+        }
+        if (state.samsungBlurView != null
+                && (state.samsungBlurView != keyboardRoot
+                || movedToAnotherWindow(keyboardRoot, state.samsungBlurWindowToken))) {
+            clearSamsungBlur(state);
+        }
+
+        ensureTargets(decor, keyboardRoot, state);
+        GboardFrostedGlassShape shape = GboardFrostedGlassShape.resolve(
+                keyboardRoot, keyboardRoot.getBackground());
+        if (shape == null) {
+            shape = GboardFrostedGlassShape.rectangle(
+                    new Rect(0, 0, keyboardRoot.getWidth(), keyboardRoot.getHeight()));
+        }
+        float topLeft = shape.topLeft;
+        float topRight = shape.topRight;
+        float bottomLeft = shape.bottomLeft;
+        float bottomRight = shape.bottomRight;
+        if (topLeft == 0f && topRight == 0f && bottomLeft == 0f && bottomRight == 0f
+                && state.roundedPanelRadiiPx != null
+                && KEYBOARD_ROOT_TAG.equals(keyboardRoot.getTag())) {
+            topLeft = state.roundedPanelRadiiPx[0];
+            topRight = state.roundedPanelRadiiPx[1];
+            bottomLeft = state.roundedPanelRadiiPx[2];
+            bottomRight = state.roundedPanelRadiiPx[3];
+        }
+
+        // Keep the IME window transparent so the app underneath shows through Samsung's backdrop blur.
+        window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
+        if (!state.windowBackgroundChanged) {
+            state.originalWindowBackground = decor.getBackground();
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            state.windowBackgroundChanged = true;
+        }
+        WindowManager.LayoutParams attrs = window.getAttributes();
+        if (attrs != null && attrs.format == PixelFormat.OPAQUE) {
+            if (!state.windowFormatChanged) {
+                state.originalWindowFormat = attrs.format;
+                state.windowFormatChanged = true;
+            }
+            window.setFormat(PixelFormat.TRANSLUCENT);
+        }
+
+        // Frosted Glass owns surface & keycap tint alpha on top of Samsung's transparent blur.
+        applyThemeOpacity(decor, keyboardRoot, customOpacity, state);
+
+        boolean sameConfig = state.samsungBlurView == keyboardRoot
+                && state.samsungRadiusPx == radiusPx
+                && state.samsungTopLeft == topLeft
+                && state.samsungTopRight == topRight
+                && state.samsungBottomLeft == bottomLeft
+                && state.samsungBottomRight == bottomRight;
+        if (!sameConfig) {
+            if (!SamsungSemBlurAdapter.applyBlur(
+                    keyboardRoot, radiusPx, topLeft, topRight, bottomLeft, bottomRight)) {
+                return false;
+            }
+            state.samsungBlurView = keyboardRoot;
+            state.samsungBlurWindowToken = keyboardRoot.getWindowToken();
+            state.samsungRadiusPx = radiusPx;
+            state.samsungTopLeft = topLeft;
+            state.samsungTopRight = topRight;
+            state.samsungBottomLeft = bottomLeft;
+            state.samsungBottomRight = bottomRight;
+            state.applied = true;
+            keyboardRoot.invalidate();
+        }
+        reconcileWindowStrip(window, keyboardRoot, customOpacity, state);
+        return true;
+    }
+
+    private static void clearSamsungBlur(State state) {
+        View target = state.samsungBlurView;
+        state.samsungBlurView = null;
+        state.samsungBlurWindowToken = null;
+        state.samsungRadiusPx = 0;
+        state.samsungTopLeft = 0f;
+        state.samsungTopRight = 0f;
+        state.samsungBottomLeft = 0f;
+        state.samsungBottomRight = 0f;
+        if (target != null) {
+            cleanupStep(() -> SamsungSemBlurAdapter.clearBlur(target));
+            cleanupStep(target::invalidate);
+        }
+    }
+
+    private static float[] resolveRoundedPanelRadiiPx(Context context) {
+        if (context == null) {
+            return null;
+        }
+        try {
+            float[] radiiDp = GboardRoundedKeyboardRuntime.resolveEffectiveRadiiDp(KEYBOARD_ROOT_TAG);
+            if (radiiDp == null || radiiDp.length != 4) {
+                return null;
+            }
+            DisplayMetrics metrics = context.getResources() == null
+                    ? null : context.getResources().getDisplayMetrics();
+            float density = metrics != null && metrics.density > 0f ? metrics.density : 1f;
+            return new float[]{
+                    Math.max(0f, radiiDp[0] * density),
+                    Math.max(0f, radiiDp[1] * density),
+                    Math.max(0f, radiiDp[2] * density),
+                    Math.max(0f, radiiDp[3] * density)
+            };
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
@@ -1337,6 +1514,7 @@ public final class GboardFrostedGlassRuntime {
     }
 
     private static void clearBlurEffects(Window window, State state) {
+        clearSamsungBlur(state);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && state.windowBlurApplied) {
             cleanupStep(() -> window.setBackgroundBlurRadius(0));
             state.windowBlurApplied = false;
@@ -1360,6 +1538,10 @@ public final class GboardFrostedGlassRuntime {
                 if (decor != null) decor.setBackground(state.originalWindowBackground);
             });
             state.windowBackgroundChanged = false;
+        }
+        if (state.windowFormatChanged) {
+            cleanupStep(() -> window.setFormat(state.originalWindowFormat));
+            state.windowFormatChanged = false;
         }
         state.applied = false;
     }
@@ -1691,6 +1873,18 @@ public final class GboardFrostedGlassRuntime {
         boolean windowBackgroundChanged;
         boolean windowBlurApplied;
         Drawable originalWindowBackground;
+        boolean windowFormatChanged;
+        int originalWindowFormat;
+        View samsungBlurView;
+        Object samsungBlurWindowToken;
+        int samsungRadiusPx;
+        float samsungTopLeft;
+        float samsungTopRight;
+        float samsungBottomLeft;
+        float samsungBottomRight;
+        boolean samsungBlurSuppressed;
+        String samsungSuppressionReason;
+        float[] roundedPanelRadiiPx;
         final Map<View, LayoutSnapshot> originalLayouts = new IdentityHashMap<>();
         View observedDecor;
         final Map<Drawable, SurfaceAlpha> originalSurfaceAlphas = new IdentityHashMap<>();

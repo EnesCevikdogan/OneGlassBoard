@@ -169,8 +169,9 @@ class GboardPackageRenamePatchContractTest {
         const val APP_DISPLAY_NAME_OPTION_KEY = "app_display_name"
         const val APP_DISPLAY_NAME_OPTION_TITLE = "App name / Название приложения"
         const val APP_DISPLAY_NAME_OPTION_DESCRIPTION = ""
-        const val APP_DISPLAY_NAME_DEFAULT = "GboardSamsung"
+        const val APP_DISPLAY_NAME_DEFAULT = "OneGlassBoard"
         val APP_DISPLAY_NAME_PRESETS = linkedMapOf(
+            "OneGlassBoard" to "OneGlassBoard",
             "GboardSamsung" to "GboardSamsung",
             "Gboard" to "Gboard",
             "Gboard Dev" to "Gboard Dev",

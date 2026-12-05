@@ -1,4 +1,4 @@
-rootProject.name = "GboardSamsung"
+rootProject.name = "OneGlassBoard"
 
 dependencyResolutionManagement {
     repositories {

@@ -154,6 +154,28 @@
         <translation locale="nl">Vereist Android 12 of hoger en een apparaat dat vervaging tussen vensters ondersteunt.</translation>
         <translation locale="sw">Inahitaji Android 12 au toleo jipya zaidi na kifaa kinachoauni ukungu kati ya madirisha.</translation>
     </string>
+    <string name="gboard_patches_frosted_glass_engine_title">
+        <translation locale="en">Blur engine</translation>
+        <translation locale="ru">Движок размытия</translation>
+        <translation locale="uk">Рушій розмиття</translation>
+        <translation locale="es">Motor de desenfoque</translation>
+        <translation locale="pt">Mecanismo de desfoque</translation>
+        <translation locale="de">Unschärfe-Engine</translation>
+        <translation locale="fr">Moteur de flou</translation>
+        <translation locale="it">Motore di sfocatura</translation>
+        <translation locale="pl">Silnik rozmycia</translation>
+        <translation locale="tr">Bulanıklık motoru</translation>
+        <translation locale="ar">محرك التمويه</translation>
+        <translation locale="fa">موتور تاری</translation>
+        <translation locale="hi">ब्लर इंजन</translation>
+        <translation locale="zh">模糊引擎</translation>
+        <translation locale="ja">ぼかしエンジン</translation>
+        <translation locale="ko">흐림 엔진</translation>
+        <translation locale="id">Mesin buram</translation>
+        <translation locale="vi">Công cụ làm mờ</translation>
+        <translation locale="nl">Vervagingsengine</translation>
+        <translation locale="sw">Injini ya ukungu</translation>
+    </string>
     <string name="gboard_patches_frosted_glass_transparency_help_title">
         <translation locale="en">Background transparency and blur</translation>
         <translation locale="ru">Прозрачность фона и размытие</translation>

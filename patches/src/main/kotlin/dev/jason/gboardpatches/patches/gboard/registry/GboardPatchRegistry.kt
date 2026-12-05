@@ -804,8 +804,9 @@ val gboardPackageRenamePatch = gboardPublicResourcePatch(
 
     val appDisplayName = stringOption(
         key = "app_display_name",
-        default = "GboardSamsung",
+        default = "OneGlassBoard",
         values = linkedMapOf(
+            "OneGlassBoard" to "OneGlassBoard",
             "GboardSamsung" to "GboardSamsung",
             "Gboard" to "Gboard",
             "Gboard Dev" to "Gboard Dev",

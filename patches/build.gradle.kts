@@ -193,12 +193,12 @@ val generateGboardVersionBindings = tasks.register<GenerateTargetBindingsTask>(
 
 patches {
     about {
-        name = "GboardSamsung"
-        description = "Samsung-style Morphe patches for Gboard."
-        source = "https://github.com/vortexnode/GboardSamsung"
-        author = "Jason Wu (jasonwu1994), modified by vortexnode"
-        contact = "https://github.com/vortexnode/GboardSamsung/issues"
-        website = "https://github.com/vortexnode/GboardSamsung"
+        name = "OneGlassBoard"
+        description = "Samsung One UI Frosted Glass (SemBlurInfo) & customization Morphe patches for Gboard."
+        source = "https://github.com/EnesCevikdogan/OneGlassBoard"
+        author = "Jason Wu (jasonwu1994), vortexnode, forked by EnesCevikdogan"
+        contact = "https://github.com/EnesCevikdogan/OneGlassBoard/issues"
+        website = "https://github.com/EnesCevikdogan/OneGlassBoard"
         license = "GPLv3"
     }
 }

@@ -31,6 +31,7 @@ public final class GboardFrostedGlassSettingsFeature
     private final String sectionTitle;
     private final String enabledTitle;
     private final String enabledSummary;
+    private final String engineTitle;
     private final String transparencyHelpTitle;
     private final String transparencyHelpSummary;
     private final String radiusTitle;
@@ -64,6 +65,7 @@ public final class GboardFrostedGlassSettingsFeature
         sectionTitle = text(context, R.string.gboard_patches_frosted_glass_section);
         enabledTitle = text(context, R.string.gboard_patches_frosted_glass_enabled_title);
         enabledSummary = text(context, R.string.gboard_patches_frosted_glass_enabled_summary);
+        engineTitle = text(context, R.string.gboard_patches_frosted_glass_engine_title);
         transparencyHelpTitle = text(context, R.string.gboard_patches_frosted_glass_transparency_help_title);
         transparencyHelpSummary = text(context, R.string.gboard_patches_frosted_glass_transparency_help_summary);
         radiusTitle = text(context, R.string.gboard_patches_frosted_glass_radius_title);
@@ -103,9 +105,23 @@ public final class GboardFrostedGlassSettingsFeature
         return entrySummary;
     }
 
+    static boolean isStandardBlurSupported(Context context) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && GboardFrostedGlassRuntime.isStandardBlurSupported(context);
+    }
+
+    static boolean isBlurSupported(Context context) {
+        return isStandardBlurSupported(context) || SamsungSemBlurAdapter.isSupported();
+    }
+
+    static String resolveActiveEngineLabel(Context context) {
+        return SamsungSemBlurAdapter.resolveEngineLabel(isStandardBlurSupported(context));
+    }
+
     @Override
     public boolean isAvailable(Context context) {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                || SamsungSemBlurAdapter.isSupported())
                 && GboardPatchesFeatureAvailability.hasFeature(
                 context, GboardPatchesFeatureAvailability.FEATURE_FROSTED_GLASS);
     }
@@ -121,19 +137,26 @@ public final class GboardFrostedGlassSettingsFeature
             SharedPreferences preferences = GboardPatchesSettings.preferences(context);
             GboardFrostedGlassSettings.ensureDefaults(preferences);
             boolean enabled = GboardFrostedGlassSettings.readEnabled(preferences);
+            boolean blurSupported = isBlurSupported(context);
+            String activeEngine = resolveActiveEngineLabel(context);
+            boolean toggleEnabled = blurSupported
+                    || enabled
+                    || !SamsungSemBlurAdapter.isSamsungDevice();
             int strength = GboardFrostedGlassSettings.readBlurStrength(preferences);
             String transparencyMode = GboardFrostedGlassSettings.readTransparencyMode(preferences);
             int opacity = GboardFrostedGlassSettings.readCustomOpacity(preferences);
             java.util.List<GboardPatchesSettingsContract.Row> rows =
                     new java.util.ArrayList<>();
             rows.add(new GboardPatchesSettingsContract.ToggleRow(
-                    enabledTitle, enabledSummary, true, enabled, value -> {
+                    enabledTitle, enabledSummary, toggleEnabled, enabled, value -> {
                         if (!GboardFrostedGlassSettings.writeEnabled(context, value)) {
                             Log.w(TAG, "Failed to persist frosted glass state");
                         }
                         GboardPatchesSettingsContract.refresh(host);
                         requestRestart(host);
                     }));
+            rows.add(new GboardPatchesSettingsContract.InfoRow(
+                    engineTitle, activeEngine, true));
             rows.add(new GboardPatchesSettingsContract.InfoRow(
                     transparencyHelpTitle, transparencyHelpSummary, true));
             rows.add(new GboardPatchesSettingsContract.SelectorRow(
@@ -181,7 +204,7 @@ public final class GboardFrostedGlassSettingsFeature
                     entryTitle,
                     headerBadge,
                     entryTitle,
-                    "",
+                    engineTitle + ": " + activeEngine,
                     Collections.emptyList(),
                     java.util.Arrays.asList(
                             new GboardPatchesSettingsContract.Section(sectionTitle, rows),

@@ -109,7 +109,7 @@ android {
         buildConfigField(
             "String",
             "PATCH_REPOSITORY_URL",
-            "\"https://github.com/vortexnode/GboardSamsung\""
+            "\"https://github.com/EnesCevikdogan/OneGlassBoard\""
         )
         buildConfigField("String", "PATCH_VERSION", "\"${project.version}\"")
     }

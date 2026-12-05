@@ -366,8 +366,9 @@
           "description": "",
           "required": true,
           "type": "kotlin.String",
-          "default": "GboardSamsung",
+          "default": "OneGlassBoard",
           "values": {
+            "OneGlassBoard": "OneGlassBoard",
             "GboardSamsung": "GboardSamsung",
             "Gboard": "Gboard",
             "Gboard Dev": "Gboard Dev",

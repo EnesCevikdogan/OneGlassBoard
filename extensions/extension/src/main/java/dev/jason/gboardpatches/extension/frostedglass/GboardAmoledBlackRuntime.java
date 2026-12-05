@@ -370,6 +370,19 @@ public final class GboardAmoledBlackRuntime {
         target.setColorFilter(keyColorFilter());
     }
 
+    static void restoreIfInactive(Window window, Context context) {
+        if (window == null) {
+            return;
+        }
+        boolean active;
+        synchronized (STATES) {
+            active = STATES.containsKey(window);
+        }
+        if (active && !shouldApply(context)) {
+            restore(window);
+        }
+    }
+
     static void restore(Window window) {
         State state;
         synchronized (STATES) {

@@ -3,37 +3,66 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo.png">
-  <img src="docs/assets/logo.png" alt="GboardSamsung logo" width="92"/>
+  <img src="docs/assets/logo.png" alt="OneGlassBoard logo" width="92"/>
 </picture>
 
-# GboardSamsung
+# OneGlassBoard
 
-**The best of Google. The ergonomics of Samsung One UI.**
+**Native Samsung One UI Frosted Glass (`SemBlurInfo`) + GboardSamsung for Gboard.**
 
-*A curated, no-root Morphe patch suite for Gboard — pairing Google's typing engine and predictions with Samsung Keys Cafe-style visual effects & custom sounds, Samsung-grade gestures, true AMOLED black, whole-block clipboard, Text Shortcuts, and quality-of-life upgrades you won't find in stock Gboard.*
+*A no-root Morphe patch fork of [vortexnode/GboardSamsung](https://github.com/vortexnode/GboardSamsung) (based on [jasonwu1994/Gboard-patches](https://github.com/jasonwu1994/Gboard-patches)) — unlocking real-time native backdrop blur on Samsung One UI devices via `View.semSetBlurInfo`, alongside Keys Cafe-style visual effects & custom sounds, Samsung-grade gestures, true AMOLED black, whole-block clipboard, Text Shortcuts, and 42 curated patches.*
 
-[English](README.md) · [Русский](README.ru.md)
+[English](README.md) · [Русский (upstream)](README.ru.md)
 
-[![Add to Morphe](https://img.shields.io/badge/Add%20to%20Morphe-1--Tap%20Install-1a73e8?style=for-the-badge&logo=android&logoColor=white)](https://morphe.software/add-source?github=vortexnode/GboardSamsung)
+[![Add to Morphe](https://img.shields.io/badge/Add%20to%20Morphe-1--Tap%20Install-1a73e8?style=for-the-badge&logo=android&logoColor=white)](https://morphe.software/add-source?github=EnesCevikdogan/OneGlassBoard)
 
-[![Latest Release](https://img.shields.io/github/v/release/vortexnode/GboardSamsung?style=flat-square&label=release&color=00ACC1)](https://github.com/vortexnode/GboardSamsung/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/vortexnode/GboardSamsung/total?style=flat-square&label=downloads&color=brightgreen)](https://github.com/vortexnode/GboardSamsung/releases)
-[![CI](https://github.com/vortexnode/GboardSamsung/actions/workflows/ci.yml/badge.svg)](https://github.com/vortexnode/GboardSamsung/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/EnesCevikdogan/OneGlassBoard?style=flat-square&label=release&color=00ACC1)](https://github.com/EnesCevikdogan/OneGlassBoard/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/EnesCevikdogan/OneGlassBoard/total?style=flat-square&label=downloads&color=brightgreen)](https://github.com/EnesCevikdogan/OneGlassBoard/releases)
+[![CI](https://github.com/EnesCevikdogan/OneGlassBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/EnesCevikdogan/OneGlassBoard/actions/workflows/ci.yml)
 ![Patches](https://img.shields.io/badge/patches-42-blue?style=flat-square)
 ![Target Gboard](https://img.shields.io/badge/Gboard-18.5.4%20APKM-informational?style=flat-square)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-green?style=flat-square)](LICENSE)
 
 <br/>
 
-[✨ Exclusives](#-exclusive-to-gboardsamsung) · [📸 Preview](#-preview) · [⚖️ Comparison](#%EF%B8%8F-gboardsamsung-vs-stock-gboard) · [⚡ Quick Install](#-quick-install-morphe-manager) · [🧩 Patch Catalog](#-active-patch-catalog-42-patches)
+[🧊 OneGlassBoard Samsung Blur](#-exclusive-to-oneglassboard) · [✨ GboardSamsung Exclusives](#-included-from-gboardsamsung) · [📸 Preview](#-preview) · [⚖️ Comparison](#%EF%B8%8F-oneglassboard-vs-stock-gboard) · [⚡ Quick Install](#-quick-install-morphe-manager) · [🧩 Patch Catalog](#-active-patch-catalog-42-patches)
 
 </div>
 
 ---
 
-## ✨ Exclusive to GboardSamsung
+## 🧊 Exclusive to OneGlassBoard
 
-Built as a focused downstream fork of [jasonwu1994/Gboard-patches](https://github.com/jasonwu1994/Gboard-patches), **GboardSamsung** strips out 13 unused/Taiwan-only patches and adds **16 exclusive upgrades** engineered for daily comfort on One UI and modern Android:
+Standard Android 12+ cross-window blur (`WindowManager.isCrossWindowBlurEnabled`) returns `false` on Samsung One UI (Android 15/16, One UI 7 / 8 / 8.5 / 9), preventing upstream Frosted Glass from rendering live blur on Galaxy devices. **OneGlassBoard** fixes this cleanly without root or Shizuku:
+
+<table>
+  <tr>
+    <td valign="top" width="50%">
+      <h4>🧊 Rootless Samsung <code>View.semSetBlurInfo</code> Engine <code>NEW</code></h4>
+      Uses one-time cached reflection on <code>android.view.SemBlurInfo$Builder</code> (<code>BLUR_MODE_WINDOW</code>) and <code>View.semSetBlurInfo</code> with <code>HiddenApiBypass</code> and Android 15/16+ <code>hidden_</code> method-name fallbacks — zero root, zero Shizuku, zero crash on unsupported devices.
+    </td>
+    <td valign="top" width="50%">
+      <h4>🔀 3-Tier Blur Priority &amp; Safety Guards <code>NEW</code></h4>
+      Runs in strict priority: <b>1. Android Cross-Window</b> → <b>2. Samsung SemBlurInfo</b> → <b>3. Safe Fallback</b>. Automatically clears native blur (<code>semSetBlurInfo(null)</code>) on keyboard hide, radius <code>0</code>, Power Save Mode, or <code>accessibility_reduce_transparency</code>.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top" width="50%">
+      <h4>📐 Rounded Panel Sync &amp; Clean Z-Order <code>NEW</code></h4>
+      Syncs 4-corner radii (with 1-corner fallback) directly with <b>Rounded Keyboard Panel</b>, preserves transparent tint control, stays strictly beneath <b>Keys Cafe Effects</b> and the <b>2D Cursor Veil</b>, and cleanly yields from <b>AMOLED Black Theme</b> when Frosted Glass is active.
+    </td>
+    <td valign="top" width="50%">
+      <h4>🩺 Live Blur Engine Diagnostics &amp; Logcat <code>NEW</code></h4>
+      Unlocks Frosted Glass settings on supported Samsung devices, displays the active engine (<code>Samsung SemBlurInfo</code> / <code>Android Cross-Window</code> / <code>Unsupported</code>) in the 20-locale settings UI, and logs probe/apply diagnostics under <code>adb logcat -s GboardSamsungBlur</code>.
+    </td>
+  </tr>
+</table>
+
+---
+
+## ✨ Included from GboardSamsung
+
+Built on [vortexnode/GboardSamsung](https://github.com/vortexnode/GboardSamsung) and [jasonwu1994/Gboard-patches](https://github.com/jasonwu1994/Gboard-patches), **OneGlassBoard** retains all **16 GboardSamsung upgrades** engineered for daily comfort on One UI and modern Android:
 
 <table>
   <tr>
@@ -230,10 +259,11 @@ Built as a focused downstream fork of [jasonwu1994/Gboard-patches](https://githu
 
 ---
 
-## ⚖️ GboardSamsung vs. Stock Gboard
+## ⚖️ OneGlassBoard vs. Stock Gboard
 
-| Capability | **GboardSamsung** | Stock Gboard |
+| Capability | **OneGlassBoard** | Stock Gboard |
 | :--- | :---: | :---: |
+| **Native Samsung One UI Frosted Glass (`View.semSetBlurInfo`, Rootless)** | ✅ | ❌ |
 | **Keys Cafe-Style Visual Effects (8 Underlay + 6 Key Color + HSV Picker)** | ✅ | ❌ |
 | **Custom Key Press Sounds (.zip Packs, Volume, Auto-Mute, Backup)** | ✅ | ❌ |
 | **6 Suggestion Strip Animation Styles with Live Visual Studio** | ✅ | ❌ |
@@ -253,13 +283,17 @@ Built as a focused downstream fork of [jasonwu1994/Gboard-patches](https://githu
 
 ## ⚡ Quick Install (Morphe Manager)
 
-1. **[Tap here to add GboardSamsung to Morphe in 1 tap](https://morphe.software/add-source?github=vortexnode/GboardSamsung)** — or open [Morphe Manager](https://github.com/MorpheApp/morphe-manager) → **Sources** → **Add source** and paste:
+1. **[Tap here to add OneGlassBoard to Morphe in 1 tap](https://morphe.software/add-source?github=EnesCevikdogan/OneGlassBoard)** — or open [Morphe Manager](https://github.com/MorpheApp/morphe-manager) → **Sources** → **Add source** and paste:
    ```text
-   https://github.com/vortexnode/GboardSamsung
+   https://github.com/EnesCevikdogan/OneGlassBoard
    ```
 2. Select the recommended stock **Gboard `18.5.4` APKM Bundle** (`arm64-v8a` — prioritized automatically by Morphe Manager & Helper so **Advanced Voice Typing** / `libdictation_jni.so` works out of the box; standalone `.apk` also works).
 3. Pick your desired patches (keep **Package Rename** enabled to install alongside stock Gboard) and tap **Patch**.
-4. Install the patched APK and enable **GboardSamsung** in Android **Settings → System → Keyboard**.
+4. Install the patched APK and enable **OneGlassBoard** in Android **Settings → System → Keyboard**.
+5. To verify Samsung native blur diagnostics over ADB:
+   ```bash
+   adb logcat -s GboardSamsungBlur
+   ```
 
 > [!TIP]
 > **Updating to a new release?** Install the newly patched APK **as an update over your existing app** instead of uninstalling first — your learned dictionary, slang, sound packs, and personal preferences stay completely intact.
@@ -296,7 +330,7 @@ Built as a focused downstream fork of [jasonwu1994/Gboard-patches](https://githu
 - **Custom Theme** — Import custom ZIP themes and themes from the Rboard repository.
 - **Emojis, stickers &amp; GIFs Tab Order** — Reorder bottom tabs with drag-and-drop.
 - **Enable split keyboard** — Enable split keyboard layout.
-- **Frosted Glass** — Live background blur, custom-theme opacity, seamless nav bar, and **AMOLED black theme** (`#000000` background extending to the bottom navigation bar + `#141414` keys preserving Material You accents in Dark Mode).
+- **Frosted Glass** — Live background blur with **native rootless Samsung One UI `View.semSetBlurInfo` adapter**, Android Cross-Window priority pipeline, custom-theme opacity, seamless nav bar, Rounded Keyboard Panel corner sync, Power Save / Reduce Transparency safety guards, active engine diagnostics, and **AMOLED black theme** (`#000000` background extending to the bottom navigation bar + `#141414` keys preserving Material You accents in Dark Mode).
 - **Key Shape Selection** — Enable Key shape options (including rounded/rectangular keys) in Theme details.
 - **Keypress Vibration Intensity Control** — Control vibration intensity instead of duration.
 - **Rounded Keyboard Panel** — Customize rounded corners and radii of the keyboard panel.
@@ -385,6 +419,7 @@ If **GboardSamsung** makes typing better for you, you can support ongoing develo
 
 ## 📜 Provenance & License
 
-- **Upstream:** Based on [jasonwu1994/Gboard-patches](https://github.com/jasonwu1994/Gboard-patches) by Jason Wu (`jasonwu1994`).
-- **Downstream maintainer:** [vortexnode](https://github.com/vortexnode).
+- **Original upstream:** Based on [jasonwu1994/Gboard-patches](https://github.com/jasonwu1994/Gboard-patches) by Jason Wu (`jasonwu1994`).
+- **GboardSamsung downstream:** [vortexnode/GboardSamsung](https://github.com/vortexnode/GboardSamsung) by [vortexnode](https://github.com/vortexnode).
+- **OneGlassBoard fork:** [EnesCevikdogan/OneGlassBoard](https://github.com/EnesCevikdogan/OneGlassBoard) by [EnesCevikdogan](https://github.com/EnesCevikdogan).
 - **License:** [GNU General Public License v3.0](LICENSE) (see also [NOTICE](NOTICE)).

@@ -1,5 +1,7 @@
 package dev.jason.gboardpatches.extension.frostedglass;
 
+import android.app.Dialog;
+import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.view.Window;
 
@@ -15,6 +17,11 @@ public final class GboardFrostedGlassLifecycleRuntime {
     public static void afterConfigureWindow(Window window, boolean fullscreen, boolean candidatesOnly) {
         if (!supported()) return;
         try {
+            if (window != null) {
+                GboardAmoledBlackRuntime.restoreIfInactive(window, window.getContext());
+            }
+        } catch (Throwable ignored) { /* Stock window configuration stays in effect. */ }
+        try {
             GboardFrostedGlassRuntime.afterConfigureWindow(window, fullscreen, candidatesOnly);
         } catch (Throwable ignored) { /* Stock window configuration stays in effect. */ }
         try {
@@ -23,6 +30,15 @@ public final class GboardFrostedGlassLifecycleRuntime {
     }
     public static void onInputViewStarted(Object receiver) {
         if (!supported()) return;
+        try {
+            if (receiver instanceof InputMethodService service) {
+                Dialog dialog = service.getWindow();
+                Window window = dialog == null ? null : dialog.getWindow();
+                if (window != null) {
+                    GboardAmoledBlackRuntime.restoreIfInactive(window, service);
+                }
+            }
+        } catch (Throwable ignored) { /* Never affect showing the IME. */ }
         try {
             GboardFrostedGlassRuntime.onWindowShown(receiver);
         } catch (Throwable ignored) { /* Never affect showing the IME. */ }
