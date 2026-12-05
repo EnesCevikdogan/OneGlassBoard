@@ -176,6 +176,72 @@
         <translation locale="nl">Vervagingsengine</translation>
         <translation locale="sw">Injini ya ukungu</translation>
     </string>
+    <string name="gboard_patches_frosted_glass_contrast_title">
+        <translation locale="en">Glass contrast &amp; rim</translation>
+        <translation locale="ru">Контраст и грань стекла</translation>
+        <translation locale="uk">Контраст і грань скла</translation>
+        <translation locale="es">Contraste y borde de cristal</translation>
+        <translation locale="pt">Contraste e borda de vidro</translation>
+        <translation locale="de">Glaskontrast &amp; Kante</translation>
+        <translation locale="fr">Contraste et bord en verre</translation>
+        <translation locale="it">Contrasto e bordo in vetro</translation>
+        <translation locale="pl">Kontrast i krawędź szkła</translation>
+        <translation locale="tr">Cam kontrastı ve parlak kenar</translation>
+        <translation locale="ar">تباين وحافة الزجاج</translation>
+        <translation locale="fa">کنتراست و لبه شیشه</translation>
+        <translation locale="hi">ग्लास कंट्रास्ट और किनारा</translation>
+        <translation locale="zh">玻璃对比度与高光边框</translation>
+        <translation locale="ja">ガラスのコントラストと縁</translation>
+        <translation locale="ko">유리 대비 및 테두리</translation>
+        <translation locale="id">Kontras &amp; tepi kaca</translation>
+        <translation locale="vi">Độ tương phản &amp; viền kính</translation>
+        <translation locale="nl">Glascontrast &amp; rand</translation>
+        <translation locale="sw">Tofauti na ukingo wa kioo</translation>
+    </string>
+    <string name="gboard_patches_frosted_glass_contrast_summary" formatted="false">
+        <translation locale="en">Liquid Glass frost sheen and luminous edge highlight (0 = off, 100 = strongest).</translation>
+        <translation locale="ru">Стеклянный контраст и светящаяся кромка Liquid Glass (0 = выкл., 100 = максимум).</translation>
+        <translation locale="uk">Скляний контраст і світна грань Liquid Glass (0 = вимк., 100 = максимум).</translation>
+        <translation locale="es">Brillo de cristal líquido y borde luminoso (0 = desactivado, 100 = máximo).</translation>
+        <translation locale="pt">Brilho de vidro líquido e borda luminosa (0 = desativado, 100 = máximo).</translation>
+        <translation locale="de">Liquid-Glass-Kontrast und leuchtende Kante (0 = aus, 100 = maximal).</translation>
+        <translation locale="fr">Reflet Liquid Glass et bord lumineux (0 = désactivé, 100 = maximum).</translation>
+        <translation locale="it">Contrasto Liquid Glass e bordo luminoso (0 = disattivato, 100 = massimo).</translation>
+        <translation locale="pl">Kontrast Liquid Glass i świetlista krawędź (0 = wył., 100 = maksimum).</translation>
+        <translation locale="tr">Liquid Glass parlak kenar çizgisi ve cam kontrastı (0 = kapalı, 100 = en yüksek).</translation>
+        <translation locale="ar">تباين الزجاج السائل وحافة مضيئة (0 = إيقاف، 100 = أقصى حد).</translation>
+        <translation locale="fa">درخشش شیشه مایع و لبه نورانی (0 = خاموش، 100 = بیشترین).</translation>
+        <translation locale="hi">लिक्विड ग्लास चमक और उज्ज्वल किनारा (0 = बंद, 100 = अधिकतम)।</translation>
+        <translation locale="zh">液态玻璃质感对比度与高光边框（0 = 关闭，100 = 最强）。</translation>
+        <translation locale="ja">リキッドガラスの質感コントラストと光の縁取り（0 = オフ、100 = 最大）。</translation>
+        <translation locale="ko">리퀴드 글래스 대비 및 빛나는 테두리 효과 (0 = 끔, 100 = 최대).</translation>
+        <translation locale="id">Kilau kaca cair dan tepi bercahaya (0 = mati, 100 = paling kuat).</translation>
+        <translation locale="vi">Độ tương phản kính lỏng và viền sáng (0 = tắt, 100 = mạnh nhất).</translation>
+        <translation locale="nl">Liquid Glass-contrast en lichtgevende rand (0 = uit, 100 = sterkst).</translation>
+        <translation locale="sw">Mwangaza wa kioo na ukingo unaong'aa (0 = zima, 100 = juu zaidi).</translation>
+    </string>
+    <string name="gboard_patches_frosted_glass_contrast_hint" formatted="false">
+        <translation locale="en">Enter a value from 0 to 100</translation>
+        <translation locale="ru">Введите значение от 0 до 100</translation>
+        <translation locale="uk">Введіть значення від 0 до 100</translation>
+        <translation locale="es">Introduce un valor de 0 a 100</translation>
+        <translation locale="pt">Digite um valor de 0 a 100</translation>
+        <translation locale="de">Wert von 0 bis 100 eingeben</translation>
+        <translation locale="fr">Saisissez une valeur entre 0 et 100</translation>
+        <translation locale="it">Inserisci un valore da 0 a 100</translation>
+        <translation locale="pl">Wpisz wartość od 0 do 100</translation>
+        <translation locale="tr">0 ile 100 arasında bir değer girin</translation>
+        <translation locale="ar">أدخل قيمة من 0 إلى 100</translation>
+        <translation locale="fa">عددی بین 0 تا 100 وارد کنید</translation>
+        <translation locale="hi">0 से 100 के बीच मान दर्ज करें</translation>
+        <translation locale="zh">请输入 0 到 100 之间的数值</translation>
+        <translation locale="ja">0〜100 の値を入力してください</translation>
+        <translation locale="ko">0에서 100 사이의 값을 입력하세요</translation>
+        <translation locale="id">Masukkan nilai dari 0 hingga 100</translation>
+        <translation locale="vi">Nhập giá trị từ 0 đến 100</translation>
+        <translation locale="nl">Voer een waarde van 0 tot 100 in</translation>
+        <translation locale="sw">Weka thamani kati ya 0 na 100</translation>
+    </string>
     <string name="gboard_patches_frosted_glass_transparency_help_title">
         <translation locale="en">Background transparency and blur</translation>
         <translation locale="ru">Прозрачность фона и размытие</translation>

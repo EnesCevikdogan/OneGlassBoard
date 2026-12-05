@@ -3,11 +3,16 @@ package dev.jason.gboardpatches.extension.frostedglass;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Outline;
+import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.DrawableWrapper;
 import android.graphics.drawable.ColorDrawable;
@@ -440,6 +445,7 @@ public final class GboardFrostedGlassRuntime {
                 state.radiusPx = GboardFrostedGlassSettingsRuntime.blurRadiusPx();
                 state.customOpacity = GboardFrostedGlassSettingsRuntime.customOpacityPercent();
                 state.customKeyOpacity = GboardFrostedGlassSettingsRuntime.customKeyOpacity();
+                state.glassContrast = GboardFrostedGlassSettingsRuntime.glassContrastPercent();
                 state.navigationEnabled = GboardFrostedGlassSettingsRuntime.isSeamlessNavBarEnabled();
                 if (SamsungSemBlurAdapter.isSamsungDevice()) {
                     String suppression = SamsungSemBlurAdapter.suppressionReason(context);
@@ -962,12 +968,20 @@ public final class GboardFrostedGlassRuntime {
                 return state.applied;
             }
             if (state.localBlurView == keyboardRoot && state.localBlurDrawable != null) {
-                if (state.localRadiusPx != radiusPx || !shape.sameGeometry(state.localShape)) {
-                    configureBlurDrawable(state.localBlurDrawable, radiusPx, shape);
-                    ((ThemeBlurBackground) state.localCombinedBackground).updateBounds(
-                            shape, keyboardRoot.getWidth(), keyboardRoot.getHeight(), joined);
-                    state.localRadiusPx = radiusPx;
-                    state.localShape = shape;
+                boolean nightMode = isNightMode(keyboardRoot.getContext());
+                float density = keyboardRoot.getResources() != null
+                        ? keyboardRoot.getResources().getDisplayMetrics().density : 1f;
+                ThemeBlurBackground existingBg = (ThemeBlurBackground) state.localCombinedBackground;
+                boolean contrastChanged = existingBg.updateGlassContrast(
+                        state.glassContrast, nightMode, density);
+                if (state.localRadiusPx != radiusPx || !shape.sameGeometry(state.localShape) || contrastChanged) {
+                    if (state.localRadiusPx != radiusPx || !shape.sameGeometry(state.localShape)) {
+                        configureBlurDrawable(state.localBlurDrawable, radiusPx, shape);
+                        existingBg.updateBounds(
+                                shape, keyboardRoot.getWidth(), keyboardRoot.getHeight(), joined);
+                        state.localRadiusPx = radiusPx;
+                        state.localShape = shape;
+                    }
                     keyboardRoot.invalidate();
                     keyboardRoot.invalidateOutline();
                 }
@@ -993,6 +1007,10 @@ public final class GboardFrostedGlassRuntime {
                 }
                 ThemeBlurBackground combined = new ThemeBlurBackground(original, (Drawable) blurDrawable);
                 combined.updateBounds(shape, keyboardRoot.getWidth(), keyboardRoot.getHeight(), joined);
+                float density = keyboardRoot.getResources() != null
+                        ? keyboardRoot.getResources().getDisplayMetrics().density : 1f;
+                combined.updateGlassContrast(
+                        state.glassContrast, isNightMode(keyboardRoot.getContext()), density);
                 combined.setBlurFailureListener(blurFailureListener(window, state));
                 keyboardRoot.setBackground(combined);
                 keyboardRoot.invalidate();
@@ -1168,20 +1186,128 @@ public final class GboardFrostedGlassRuntime {
                 && shape.bounds.right == decor.getWidth() && shape.bounds.bottom == decor.getHeight();
     }
 
+    private static boolean isNightMode(Context context) {
+        if (context == null || context.getResources() == null
+                || context.getResources().getConfiguration() == null) {
+            return false;
+        }
+        return (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
     /** Preserve the theme outline, except at a validated internal navigation join. */
     private static final class ThemeBlurBackground extends GboardFrostedGlassLayerDrawable {
         private final Drawable theme;
         private Path joinedPath;
+        private GboardFrostedGlassShape lastShape;
+        private Path glassPath;
+        private int contrastPercent;
+        private boolean nightMode;
+        private float density = 1f;
+        private boolean shadersDirty = true;
+        private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
         ThemeBlurBackground(Drawable theme, Drawable blur) {
             super(theme == null ? new Drawable[]{blur} : new Drawable[]{theme, blur}, blur);
             this.theme = theme;
+            sheenPaint.setStyle(Paint.Style.FILL);
+            rimPaint.setStyle(Paint.Style.STROKE);
         }
 
         void updateBounds(GboardFrostedGlassShape shape, int width, int height, boolean joined) {
             joinedPath = joined ? shape.path(0, 0) : null;
+            if (!shape.sameGeometry(lastShape)) {
+                lastShape = shape;
+                glassPath = shape.path(0, 0);
+                shadersDirty = true;
+            }
             setLayerInset(getNumberOfLayers() - 1, shape.bounds.left, shape.bounds.top,
                     width - shape.bounds.right, height - shape.bounds.bottom);
+        }
+
+        boolean updateGlassContrast(int contrastPercent, boolean nightMode, float density) {
+            int clamped = Math.max(0, Math.min(100, contrastPercent));
+            float safeDensity = density > 0f ? density : 1f;
+            if (this.contrastPercent == clamped
+                    && this.nightMode == nightMode
+                    && this.density == safeDensity) {
+                return false;
+            }
+            this.contrastPercent = clamped;
+            this.nightMode = nightMode;
+            this.density = safeDensity;
+            this.shadersDirty = true;
+            return true;
+        }
+
+        @Override public void draw(Canvas canvas) {
+            super.draw(canvas);
+            if (contrastPercent <= 0 || glassPath == null || lastShape == null) {
+                return;
+            }
+            try {
+                if (shadersDirty) {
+                    rebuildGlassShaders();
+                    shadersDirty = false;
+                }
+                int saved = canvas.save();
+                try {
+                    canvas.clipPath(glassPath);
+                    canvas.drawPath(glassPath, sheenPaint);
+                    canvas.drawPath(glassPath, rimPaint);
+                } finally {
+                    canvas.restoreToCount(saved);
+                }
+            } catch (Throwable ignored) {
+                // Never disrupt frame drawing.
+            }
+        }
+
+        private void rebuildGlassShaders() {
+            Rect b = lastShape.bounds;
+            float top = b.top;
+            float bottom = Math.max(b.bottom, b.top + 1);
+            float t = contrastPercent / 100f;
+            if (nightMode) {
+                int topSheen = Color.argb(Math.round(48 * t), 255, 255, 255);
+                int midBody = Color.argb(Math.round(58 * t), 10, 12, 22);
+                int bottomSheen = Color.argb(Math.round(24 * t), 255, 255, 255);
+                sheenPaint.setShader(new LinearGradient(
+                        0f, top, 0f, bottom,
+                        new int[]{topSheen, midBody, bottomSheen},
+                        new float[]{0f, 0.38f, 1f},
+                        Shader.TileMode.CLAMP));
+
+                int rimTop = Color.argb(Math.round(165 * t), 255, 255, 255);
+                int rimMid = Color.argb(Math.round(55 * t), 255, 255, 255);
+                int rimBot = Color.argb(Math.round(75 * t), 255, 255, 255);
+                rimPaint.setStrokeWidth(2.4f * density);
+                rimPaint.setShader(new LinearGradient(
+                        0f, top, 0f, bottom,
+                        new int[]{rimTop, rimMid, rimBot},
+                        new float[]{0f, 0.45f, 1f},
+                        Shader.TileMode.CLAMP));
+            } else {
+                int topSheen = Color.argb(Math.round(108 * t), 255, 255, 255);
+                int midSheen = Color.argb(Math.round(46 * t), 255, 255, 255);
+                int bottomSheen = Color.argb(Math.round(76 * t), 255, 255, 255);
+                sheenPaint.setShader(new LinearGradient(
+                        0f, top, 0f, bottom,
+                        new int[]{topSheen, midSheen, bottomSheen},
+                        new float[]{0f, 0.42f, 1f},
+                        Shader.TileMode.CLAMP));
+
+                int rimTop = Color.argb(Math.round(225 * t), 255, 255, 255);
+                int rimMid = Color.argb(Math.round(85 * t), 255, 255, 255);
+                int rimBot = Color.argb(Math.round(135 * t), 255, 255, 255);
+                rimPaint.setStrokeWidth(2.6f * density);
+                rimPaint.setShader(new LinearGradient(
+                        0f, top, 0f, bottom,
+                        new int[]{rimTop, rimMid, rimBot},
+                        new float[]{0f, 0.45f, 1f},
+                        Shader.TileMode.CLAMP));
+            }
         }
 
         @Override public void getOutline(Outline outline) {
@@ -1862,6 +1988,7 @@ public final class GboardFrostedGlassRuntime {
         int radiusPx;
         int customOpacity;
         int customKeyOpacity = -1;
+        int glassContrast;
         int localRadiusPx;
         GboardFrostedGlassShape localShape;
         GboardFrostedGlassShape windowShape;

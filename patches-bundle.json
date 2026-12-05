@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-05T16:17:20",
-  "description": "## [4.20.3](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.3) (2026-12-05)\n\n### ✨ New Icon & Fluid 2D Touchpad Cursor\n\n* **OneGlassBoard Custom App Icon:** Bundled new frosted-glass adaptive icon (432×432 One UI squircle safe zone, 192×192 legacy, 512×512 README logos)\n* **Instant 0ms 2D Spacebar Touchpad:** Immediate drag on spacebar activates 2D cursor control + One UI veil without waiting (in any direction when spacebar language swipe is off, and on vertical drags even when language swipe is on)\n* **Smoother 2D Tracking:** Independent X/Y touchpad accumulation with soft cross-axis damping and refined 8dp horizontal / 16dp vertical sensitivity",
-  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.3/patches-4.20.3.mpp",
+  "created_at": "2026-12-06T00:20:30",
+  "description": "## [4.20.4](https://github.com/EnesCevikdogan/OneGlassBoard/releases/tag/v4.20.4) (2026-12-06)\n\n### ✨ Liquid Glass Contrast & Specular Rim\n\n* **Frosted Glass — Glass contrast & rim (`0%–100%`):** Added an adjustable Liquid Glass frosted sheen and luminous specular edge highlight around the keyboard panel (automatically adapts to Light and Dark themes, localized across all 20 languages)",
+  "download_url": "https://github.com/EnesCevikdogan/OneGlassBoard/releases/download/v4.20.4/patches-4.20.4.mpp",
   "signature_download_url": "",
-  "version": "4.20.3"
+  "version": "4.20.4"
 }

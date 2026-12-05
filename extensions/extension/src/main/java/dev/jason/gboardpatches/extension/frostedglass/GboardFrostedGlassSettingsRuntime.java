@@ -59,6 +59,17 @@ public final class GboardFrostedGlassSettingsRuntime {
         return -1;
     }
 
+    /** Glass contrast / specular rim strength 0–100 (0 = off). */
+    public static int glassContrastPercent() {
+        try {
+            SharedPreferences p = prefs();
+            return p == null ? GboardFrostedGlassSettings.DEFAULT_GLASS_CONTRAST
+                    : GboardFrostedGlassSettings.readGlassContrast(p);
+        } catch (Throwable ignored) {
+            return GboardFrostedGlassSettings.DEFAULT_GLASS_CONTRAST;
+        }
+    }
+
     public static boolean isSeamlessNavBarEnabled() {
         try {
             SharedPreferences p = prefs();

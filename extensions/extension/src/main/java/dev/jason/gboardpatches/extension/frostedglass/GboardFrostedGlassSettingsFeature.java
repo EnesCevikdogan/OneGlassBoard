@@ -48,6 +48,9 @@ public final class GboardFrostedGlassSettingsFeature
     private final String keyTransparencySummary;
     private final String keyOpacityTitle;
     private final String keyOpacitySummary;
+    private final String contrastTitle;
+    private final String contrastSummary;
+    private final String contrastHint;
     private final String seamlessTitle;
     private final String seamlessSummary;
     private final String amoledBlackTitle;
@@ -82,6 +85,9 @@ public final class GboardFrostedGlassSettingsFeature
         keyTransparencySummary = text(context, R.string.gboard_patches_frosted_glass_key_transparency_summary);
         keyOpacityTitle = text(context, R.string.gboard_patches_frosted_glass_key_opacity_title);
         keyOpacitySummary = text(context, R.string.gboard_patches_frosted_glass_key_opacity_summary);
+        contrastTitle = text(context, R.string.gboard_patches_frosted_glass_contrast_title);
+        contrastSummary = text(context, R.string.gboard_patches_frosted_glass_contrast_summary);
+        contrastHint = text(context, R.string.gboard_patches_frosted_glass_contrast_hint);
         seamlessTitle = text(context, R.string.gboard_patches_frosted_glass_seamless_nav_bar_title);
         seamlessSummary = text(context, R.string.gboard_patches_frosted_glass_seamless_nav_bar_summary);
         amoledBlackTitle = text(context, R.string.gboard_patches_amoled_black_title);
@@ -173,6 +179,21 @@ public final class GboardFrostedGlassSettingsFeature
             addTransparencyRows(rows, host, context, enabled, true,
                     GboardFrostedGlassSettings.readKeyTransparencyMode(preferences),
                     GboardFrostedGlassSettings.readKeyCustomOpacity(preferences));
+            int contrast = GboardFrostedGlassSettings.readGlassContrast(preferences);
+            rows.add(new GboardPatchesSettingsContract.SelectorRow(
+                    contrastTitle, contrastSummary, contrast + "%", enabled,
+                    () -> GboardPatchesSettingsContract.showTextInputDialog(host, contrastTitle,
+                            contrastHint, Integer.toString(contrast), value -> {
+                                try {
+                                    int parsed = Integer.parseInt(value.trim());
+                                    if (!GboardFrostedGlassSettings.writeGlassContrast(context, parsed)) {
+                                        Log.w(TAG, "Failed to persist frosted glass contrast");
+                                    }
+                                    GboardPatchesSettingsContract.refresh(host);
+                                } catch (NumberFormatException invalid) {
+                                    GboardPatchesSettingsContract.showMessage(host, contrastHint);
+                                }
+                            })));
             rows.add(new GboardPatchesSettingsContract.ToggleRow(
                     seamlessTitle, seamlessSummary, enabled,
                     GboardFrostedGlassSettings.readSeamlessNavBarEnabled(preferences), value -> {

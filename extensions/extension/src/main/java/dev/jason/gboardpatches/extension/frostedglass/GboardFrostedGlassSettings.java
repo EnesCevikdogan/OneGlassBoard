@@ -13,6 +13,8 @@ public final class GboardFrostedGlassSettings {
     public static final String PREF_KEY_CUSTOM_OPACITY = "pref_frosted_glass_custom_opacity";
     public static final String PREF_KEY_KEY_TRANSPARENCY_MODE = "pref_frosted_glass_key_transparency_mode";
     public static final String PREF_KEY_KEY_CUSTOM_OPACITY = "pref_frosted_glass_key_custom_opacity";
+    public static final String PREF_KEY_GLASS_CONTRAST = "pref_frosted_glass_contrast";
+    public static final int DEFAULT_GLASS_CONTRAST = 0;
     // Keep the seamless navigation bar preference in the Frosted Glass settings page.
     public static final String PREF_KEY_SEAMLESS_NAV_BAR_ENABLED = "pref_seamless_nav_bar_enabled";
     public static final boolean DEFAULT_SEAMLESS_NAV_BAR_ENABLED = true;
@@ -89,6 +91,23 @@ public final class GboardFrostedGlassSettings {
 
     public static int readKeyCustomOpacity(SharedPreferences preferences) {
         return readOpacity(preferences, PREF_KEY_KEY_CUSTOM_OPACITY);
+    }
+
+    public static int readGlassContrast(SharedPreferences preferences) {
+        if (preferences == null) {
+            return DEFAULT_GLASS_CONTRAST;
+        }
+        Object raw = preferences.getAll().get(PREF_KEY_GLASS_CONTRAST);
+        if (raw == null) {
+            return DEFAULT_GLASS_CONTRAST;
+        }
+        try {
+            int value = raw instanceof Number number
+                    ? number.intValue() : Integer.parseInt(String.valueOf(raw));
+            return sanitizeOpacity(value);
+        } catch (Throwable ignored) {
+            return DEFAULT_GLASS_CONTRAST;
+        }
     }
 
     public static boolean readSeamlessNavBarEnabled(SharedPreferences preferences) {
@@ -221,6 +240,14 @@ public final class GboardFrostedGlassSettings {
 
     public static boolean writeKeyCustomOpacity(Context context, int opacity) {
         return writeOpacity(context, PREF_KEY_KEY_CUSTOM_OPACITY, opacity);
+    }
+
+    public static boolean writeGlassContrast(Context context, int contrast) {
+        if (context == null) {
+            return false;
+        }
+        return editor(context)
+                .putInt(PREF_KEY_GLASS_CONTRAST, sanitizeOpacity(contrast)).commit();
     }
 
     private static boolean writeOpacity(Context context, String key, int opacity) {
